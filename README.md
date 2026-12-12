@@ -43,7 +43,7 @@ cd ~/Desktop/SMARTCLINIC/backend
 
 ## Deploy Everything on Vercel
 
-The repository includes `vercel.json`, `api/index.py`, and root `requirements.txt` for single-project deployment on Vercel:
+The repository includes a multi-service `vercel.json` (`frontend/` Vite + `backend/` FastAPI):
 1. Push `SMARTCLINIC` to GitHub.
 2. On **vercel.com**, import the repository keeping **Root Directory** as `./` (the repo root).
 3. Add Environment Variable `SMARTCLINIC_SECRET` (any strong random string).

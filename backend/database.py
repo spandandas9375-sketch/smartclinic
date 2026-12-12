@@ -9,7 +9,8 @@ import sqlite3
 from typing import Iterator
 
 BASE_DIR = Path(__file__).resolve().parent
-DEFAULT_DB_PATH = Path("/tmp/smartclinic.db") if os.environ.get("VERCEL") else BASE_DIR / "smartclinic.db"
+_IS_EPHEMERAL = bool(os.environ.get("VERCEL")) or not os.access(BASE_DIR, os.W_OK)
+DEFAULT_DB_PATH = Path("/tmp/smartclinic.db") if _IS_EPHEMERAL else BASE_DIR / "smartclinic.db"
 DB_PATH = Path(os.environ.get("SMARTCLINIC_DB_PATH", DEFAULT_DB_PATH))
 SCHEMA_PATH = BASE_DIR / "schema.sql"
 
