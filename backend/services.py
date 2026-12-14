@@ -1,19 +1,89 @@
 """Domain services: rolling ETA, safety guardrails, reservations, and Pan-India store ranking."""
 
+import base64
+import binascii
 from datetime import datetime
 import json
 import math
 import sqlite3
 
+from fastapi import HTTPException
+
 from cities import INDIAN_CITIES
 
 DEFAULT_LAT = 20.2961
 DEFAULT_LNG = 85.8245
+MAX_ATTACHMENT_BYTES = 2 * 1024 * 1024  # 2 MB decoded
+
+ALLOWED_ATTACHMENT_PREFIXES = {
+    "data:image/png;base64,": "image/png",
+    "data:image/jpeg;base64,": "image/jpeg",
+    "data:image/webp;base64,": "image/webp",
+    "data:application/pdf;base64,": "application/pdf",
+}
+
+LEGAL_QUEUE_TRANSITIONS: dict[str, set[str]] = {
+    "booked": {"start", "hold", "priority", "complete", "cancel"},
+    "waiting": {"start", "hold", "priority", "complete", "cancel"},
+    "on_hold": {"start", "hold", "priority", "complete", "cancel"},
+    "in_consultation": {"hold", "complete", "cancel"},
+    "completed": set(),
+    "cancelled": set(),
+}
+
+
+def validate_attachment_data_url(data_url: str | None) -> str | None:
+    """Restrict uploads to PNG/JPEG/WEBP/PDF base64 data URLs and verify file magic bytes."""
+    if not data_url:
+        return None
+
+    mime = None
+    b64_payload = ""
+    for prefix, allowed_mime in ALLOWED_ATTACHMENT_PREFIXES.items():
+        if data_url.startswith(prefix):
+            mime = allowed_mime
+            b64_payload = data_url[len(prefix):]
+            break
+
+    if not mime:
+        raise HTTPException(
+            status_code=400,
+            detail="Only PNG, JPEG, WEBP images or PDF documents are accepted (SVG/HTML/other types rejected).",
+        )
+
+    try:
+        raw = base64.b64decode(b64_payload, validate=True)
+    except (binascii.Error, ValueError) as exc:
+        raise HTTPException(status_code=400, detail="Attachment contains invalid base64 data") from exc
+
+    if len(raw) == 0:
+        raise HTTPException(status_code=400, detail="Attachment file is empty")
+    if len(raw) > MAX_ATTACHMENT_BYTES:
+        raise HTTPException(status_code=400, detail="Attachment exceeds the 2 MB maximum size")
+
+    valid_magic = (
+        (mime == "image/png" and raw.startswith(b"\x89PNG\r\n\x1a\n"))
+        or (mime == "image/jpeg" and raw.startswith(b"\xff\xd8\xff"))
+        or (mime == "image/webp" and len(raw) >= 12 and raw[:4] == b"RIFF" and raw[8:12] == b"WEBP")
+        or (mime == "application/pdf" and raw.startswith(b"%PDF-"))
+    )
+    if not valid_magic:
+        raise HTTPException(
+            status_code=400,
+            detail=f"Attachment file content does not match declared type ({mime}).",
+        )
+
+    return data_url
+
+
+def is_legal_queue_transition(current_status: str, action: str) -> bool:
+    """Check whether a doctor queue action is legal for the current appointment state."""
+    return action in LEGAL_QUEUE_TRANSITIONS.get(current_status, set())
 
 ALLERGY_CLASS_SYNONYMS = {
     "penicillin": ["amoxicillin", "ampicillin", "clavulanic", "penicillin"],
     "sulfa": ["sulfamethoxazole", "sulfasalazine", "sulfa"],
-    "nsaid": ["ibuprofen", "diclofenac", "naproxen", "paracetamol"],
+    "nsaid": ["ibuprofen", "diclofenac", "naproxen", "aspirin"],
     "macrolide": ["azithromycin", "erythromycin", "clarithromycin"],
 }
 
@@ -31,9 +101,16 @@ def haversine_km(lat1: float, lon1: float, lat2: float, lon2: float) -> float:
     return round(radius_km * c, 2)
 
 
+def find_nearest_city_with_distance(lat: float, lng: float) -> tuple[dict, float]:
+    """Return the closest supported Indian city and its distance in kilometers."""
+    scored = [(c, haversine_km(lat, lng, c["latitude"], c["longitude"])) for c in INDIAN_CITIES]
+    return min(scored, key=lambda item: item[1])
+
+
 def find_nearest_city(lat: float, lng: float) -> dict:
     """Identify the closest supported Indian city center to the given GPS coordinates."""
-    return min(INDIAN_CITIES, key=lambda c: haversine_km(lat, lng, c["latitude"], c["longitude"]))
+    city, _dist = find_nearest_city_with_distance(lat, lng)
+    return city
 
 
 def compute_rolling_avg_consult_mins(

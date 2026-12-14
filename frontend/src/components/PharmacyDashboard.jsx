@@ -90,28 +90,31 @@ export default function PharmacyDashboard() {
             <Building2 className="h-5 w-5" />
           </div>
           <div>
-            <h2 className="text-lg font-bold text-slate-900">Pan-India Pharmacy Stock &amp; Reservations Portal</h2>
+            <h2 className="text-lg font-bold text-slate-900">Your Pharmacy Stock &amp; Reservations Portal</h2>
             <p className="text-xs text-slate-500">
-              Select any store across India to toggle stock live and view active 30-min patient holds.
+              Manage inventory, pricing, and active 30-min holds strictly for medical stores owned by your account.
             </p>
           </div>
         </div>
 
         <div className="flex flex-wrap items-center gap-3">
-          <select
-            value={selectedStoreId}
-            onChange={(e) => {
-              setSelectedStoreId(e.target.value);
-              loadPortal(e.target.value);
-            }}
-            className="rounded-xl border border-slate-200 bg-white px-3.5 py-2 text-sm font-medium outline-none focus:border-blue-500"
-          >
-            {stores.map((s) => (
-              <option key={s.id} value={s.id}>
-                {s.city} — {s.name}
-              </option>
-            ))}
-          </select>
+          {stores.length > 0 && (
+            <select
+              aria-label="Select owned store"
+              value={selectedStoreId}
+              onChange={(e) => {
+                setSelectedStoreId(e.target.value);
+                loadPortal(e.target.value);
+              }}
+              className="rounded-xl border border-slate-200 bg-white px-3.5 py-2 text-sm font-medium outline-none focus:border-blue-500"
+            >
+              {stores.map((s) => (
+                <option key={s.id} value={s.id}>
+                  {s.city} — {s.name}
+                </option>
+              ))}
+            </select>
+          )}
 
           <button
             type="button"

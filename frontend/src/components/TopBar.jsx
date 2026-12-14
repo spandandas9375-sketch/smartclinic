@@ -1,4 +1,4 @@
-import { ExternalLink, LogOut, MapPin, Stethoscope } from "lucide-react";
+import { ExternalLink, LogOut, MapPin, ShieldCheck, Stethoscope } from "lucide-react";
 import { api } from "../api/client";
 
 const ROLE_COLORS = {
@@ -7,7 +7,7 @@ const ROLE_COLORS = {
   pharmacy: "bg-amber-50 text-amber-700 border-amber-200",
 };
 
-export default function TopBar({ user, apiOnline, onLogout }) {
+export default function TopBar({ user, apiOnline, onLogout, onOpenPrivacy }) {
   const isLanding = !user;
 
   return (
@@ -89,14 +89,24 @@ export default function TopBar({ user, apiOnline, onLogout }) {
           </a>
 
           {user && (
-            <button
-              type="button"
-              onClick={onLogout}
-              className="inline-flex items-center gap-1.5 rounded-xl bg-slate-900 px-3 py-1.5 text-xs font-medium text-white transition hover:bg-slate-800"
-            >
-              <LogOut className="h-3.5 w-3.5" />
-              Sign Out
-            </button>
+            <>
+              <button
+                type="button"
+                onClick={onOpenPrivacy}
+                className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3 py-1.5 text-xs font-medium text-slate-700 transition hover:bg-slate-50"
+              >
+                <ShieldCheck className="h-3.5 w-3.5 text-blue-600" aria-hidden="true" />
+                Privacy &amp; Data
+              </button>
+              <button
+                type="button"
+                onClick={onLogout}
+                className="inline-flex items-center gap-1.5 rounded-xl bg-slate-900 px-3 py-1.5 text-xs font-medium text-white transition hover:bg-slate-800"
+              >
+                <LogOut className="h-3.5 w-3.5" aria-hidden="true" />
+                Sign Out
+              </button>
+            </>
           )}
         </div>
       </div>

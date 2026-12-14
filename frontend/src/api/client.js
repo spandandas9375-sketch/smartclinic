@@ -63,6 +63,9 @@ export const api = {
   me: () => request("/api/auth/me"),
   updateCity: (city) =>
     request("/api/auth/city", { method: "PATCH", body: JSON.stringify({ city }) }),
+  exportMyData: () => request("/api/auth/export"),
+  deleteMyAccount: (password) =>
+    request("/api/auth/account", { method: "DELETE", body: JSON.stringify({ password }) }),
 
   // Discovery
   getDoctors: (targetDate = "", city = "", search = "") => {
@@ -81,8 +84,27 @@ export const api = {
   getLiveQueue: (doctorId) => request(`/api/queue/live/${doctorId}`),
 
   // Patient
-  bookAppointment: (body) =>
-    request("/api/appointments/book", { method: "POST", body: JSON.stringify(body) }),
+  getPaymentConfig: () => request("/api/payments/config"),
+  createPaymentOrder: (body, idempotencyKey = null) =>
+    request("/api/payments/create-order", {
+      method: "POST",
+      headers: idempotencyKey ? { "Idempotency-Key": idempotencyKey } : {},
+      body: JSON.stringify(body),
+    }),
+  completeSandboxPayment: (orderId, method) =>
+    request("/api/payments/sandbox-pay", {
+      method: "POST",
+      body: JSON.stringify({ order_id: orderId, method }),
+    }),
+  verifyPayment: (body) =>
+    request("/api/payments/verify", { method: "POST", body: JSON.stringify(body) }),
+  getMyPayments: () => request("/api/payments/my"),
+  bookAppointment: (body, idempotencyKey = null) =>
+    request("/api/appointments/book", {
+      method: "POST",
+      headers: idempotencyKey ? { "Idempotency-Key": idempotencyKey } : {},
+      body: JSON.stringify(body),
+    }),
   getMyAppointments: () => request("/api/appointments/my"),
   getMyPrescriptions: () => request("/api/prescriptions/my"),
   markAdherence: (body) =>

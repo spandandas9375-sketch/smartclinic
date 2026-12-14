@@ -4,16 +4,13 @@ import base64
 import hashlib
 import hmac
 import json
-import os
 import time
 from typing import Callable
 
 from fastapi import Depends, Header, HTTPException
 
+from config import TOKEN_TTL_SECONDS, get_secret_key
 from database import db_session
-
-SECRET_KEY = os.environ.get("SMARTCLINIC_SECRET", "smartclinic-local-dev-secret-change-me")
-TOKEN_TTL_SECONDS = 60 * 60 * 24  # 24 hours
 
 
 def _b64url_encode(raw: bytes) -> str:
@@ -27,6 +24,7 @@ def _b64url_decode(encoded: str) -> bytes:
 
 def create_access_token(user_id: int, role: str, unique_code: str, email: str) -> str:
     """Create a signed HS256 JWT token containing user ID, role, and unique code."""
+    secret = get_secret_key()
     header = _b64url_encode(json.dumps({"alg": "HS256", "typ": "JWT"}).encode("utf-8"))
     payload = _b64url_encode(
         json.dumps(
@@ -40,25 +38,30 @@ def create_access_token(user_id: int, role: str, unique_code: str, email: str) -
         ).encode("utf-8")
     )
     signing_input = f"{header}.{payload}".encode("ascii")
-    signature = hmac.new(SECRET_KEY.encode("utf-8"), signing_input, hashlib.sha256).digest()
+    signature = hmac.new(secret.encode("utf-8"), signing_input, hashlib.sha256).digest()
     return f"{header}.{payload}.{_b64url_encode(signature)}"
 
 
 def decode_access_token(token: str) -> dict:
-    """Validate signature and expiry of a bearer token and return its claims."""
+    """Validate signature, algorithm, and expiry of a bearer token and return its claims."""
+    secret = get_secret_key()
     parts = token.split(".")
     if len(parts) != 3:
         raise HTTPException(status_code=401, detail="Invalid authentication token format")
 
     header_b64, payload_b64, sig_b64 = parts
     signing_input = f"{header_b64}.{payload_b64}".encode("ascii")
-    expected_sig = hmac.new(SECRET_KEY.encode("utf-8"), signing_input, hashlib.sha256).digest()
+    expected_sig = hmac.new(secret.encode("utf-8"), signing_input, hashlib.sha256).digest()
 
     try:
+        header = json.loads(_b64url_decode(header_b64).decode("utf-8"))
         provided_sig = _b64url_decode(sig_b64)
         payload = json.loads(_b64url_decode(payload_b64).decode("utf-8"))
     except Exception as exc:
         raise HTTPException(status_code=401, detail="Malformed authentication token") from exc
+
+    if header.get("alg") != "HS256":
+        raise HTTPException(status_code=401, detail="Unsupported token algorithm")
 
     if not hmac.compare_digest(expected_sig, provided_sig):
         raise HTTPException(status_code=401, detail="Invalid authentication signature")
@@ -80,7 +83,8 @@ def get_current_user(authorization: str | None = Header(default=None)) -> dict:
     with db_session() as conn:
         user = conn.execute(
             """
-            SELECT id, unique_code, full_name, email, phone, role, specialty, allergies
+            SELECT id, unique_code, full_name, email, phone, role, specialty, city, allergies,
+                   consent_given_at, privacy_notice_version
             FROM users
             WHERE id = ?
             """,

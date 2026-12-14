@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import {
   ArrowLeft,
   Building2,
@@ -12,31 +12,7 @@ import {
 } from "lucide-react";
 import { api } from "../api/client";
 
-const CITY_OPTIONS = [
-  "Bhubaneswar",
-  "Cuttack",
-  "Puri",
-  "Rourkela",
-  "Bengaluru",
-  "Delhi",
-  "Mumbai",
-  "Hyderabad",
-  "Chennai",
-  "Kolkata",
-  "Pune",
-  "Ahmedabad",
-  "Jaipur",
-  "Lucknow",
-  "Kochi",
-  "Chandigarh",
-  "Patna",
-  "Guwahati",
-  "Indore",
-  "Visakhapatnam",
-  "Ranchi",
-  "Nagpur",
-  "Bhopal",
-];
+const FALLBACK_CITY_LIST = ["Bhubaneswar"];
 
 const PORTAL_CARDS = [
   {
@@ -84,11 +60,12 @@ const PORTAL_CARDS = [
   },
 ];
 
-export default function LoginView({ onAuthenticated, healthCounts }) {
+export default function LoginView({ onAuthenticated, healthCounts, healthMeta }) {
   const [selectedRole, setSelectedRole] = useState(null);
   const [authTab, setAuthTab] = useState("login");
   const [identifier, setIdentifier] = useState("");
   const [password, setPassword] = useState("");
+  const [cityOptions, setCityOptions] = useState(FALLBACK_CITY_LIST);
 
   // Registration fields
   const [fullName, setFullName] = useState("");
@@ -97,9 +74,25 @@ export default function LoginView({ onAuthenticated, healthCounts }) {
   const [city, setCity] = useState("Bhubaneswar");
   const [specialty, setSpecialty] = useState("");
   const [allergies, setAllergies] = useState("");
+  const [consentAccepted, setConsentAccepted] = useState(false);
 
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
+
+  useEffect(() => {
+    let ignore = false;
+    api
+      .getCities()
+      .then((res) => {
+        if (!ignore && res.cities?.length) {
+          setCityOptions(res.cities.map((c) => c.name));
+        }
+      })
+      .catch(() => {});
+    return () => {
+      ignore = true;
+    };
+  }, []);
 
   const portal = PORTAL_CARDS.find((c) => c.role === selectedRole) || null;
 
@@ -136,6 +129,7 @@ export default function LoginView({ onAuthenticated, healthCounts }) {
               city,
               specialty: portal.role === "doctor" ? specialty : null,
               allergies: portal.role === "patient" ? allergies : "",
+              consent_accepted: consentAccepted,
             });
       onAuthenticated(res);
     } catch (err) {
@@ -153,9 +147,9 @@ export default function LoginView({ onAuthenticated, healthCounts }) {
             SmartClinic translates to &ldquo;Care Across India Without Waiting&rdquo;
           </h2>
           <p className="mt-2.5 text-sm leading-relaxed text-slate-700">
-            Switch to any city in <strong>India</strong> (Bhubaneswar, Bengaluru, Delhi, Mumbai, Hyderabad, Chennai,
-            Kolkata, Pune) to discover doctors, track live queues, receive digital prescriptions, and locate the best
-            pharmacy.
+            Switch to any of <strong>{healthCounts?.cities ?? 23} cities across India</strong> (Bhubaneswar, Bengaluru,
+            Delhi, Mumbai, Hyderabad, Chennai, Kolkata, Pune &amp; 15+ more) to discover doctors, track live queues,
+            receive digital prescriptions, and locate the best pharmacy.
           </p>
         </div>
 
@@ -200,7 +194,7 @@ export default function LoginView({ onAuthenticated, healthCounts }) {
               <li className="flex items-start gap-3 py-3.5">
                 <ShieldCheck className="mt-0.5 h-4 w-4 shrink-0 text-amber-600" />
                 <span>
-                  <strong>{healthCounts?.doctors ?? 42} Specialist Doctors</strong> active with normal slots, reserved
+                  <strong>{healthCounts?.doctors ?? 46} Specialist Doctors</strong> active with normal slots, reserved
                   emergency priority slots, and live digital Rx scan attachments.
                 </span>
               </li>
@@ -245,6 +239,16 @@ export default function LoginView({ onAuthenticated, healthCounts }) {
             </ul>
           </div>
         </div>
+
+        {(healthMeta?.demo_mode || healthMeta?.ephemeral_storage) && (
+          <div className="rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-center text-xs text-amber-900">
+            <strong>Demo Environment Notice:</strong>{" "}
+            {healthMeta?.ephemeral_storage
+              ? "This deployment uses ephemeral storage — sample bookings and stock changes may reset on cold starts."
+              : "Seeded demo accounts are enabled for testing."}
+            {" "}Payments run in Razorpay Sandbox mode unless live keys are configured.
+          </div>
+        )}
       </div>
     );
   }
@@ -369,11 +373,12 @@ export default function LoginView({ onAuthenticated, healthCounts }) {
               <div>
                 <label className="mb-1 block text-xs font-medium text-slate-700">City in India</label>
                 <select
+                  aria-label="City in India"
                   value={city}
                   onChange={(e) => setCity(e.target.value)}
                   className="w-full rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 text-sm outline-none focus:border-blue-500"
                 >
-                  {CITY_OPTIONS.map((c) => (
+                  {cityOptions.map((c) => (
                     <option key={c} value={c}>
                       {c}
                     </option>
@@ -415,12 +420,29 @@ export default function LoginView({ onAuthenticated, healthCounts }) {
             <input
               type="password"
               required
+              minLength={authTab === "register" ? 6 : 1}
               value={password}
               onChange={(e) => setPassword(e.target.value)}
-              placeholder="Enter password"
+              placeholder={authTab === "register" ? "At least 6 characters" : "Enter password"}
               className="w-full rounded-xl border border-slate-200 px-3.5 py-2.5 text-sm outline-none focus:border-blue-500"
             />
           </div>
+
+          {authTab === "register" && (
+            <label className="flex items-start gap-2 rounded-xl border border-slate-200 bg-slate-50 p-3 text-xs text-slate-700">
+              <input
+                type="checkbox"
+                required
+                checked={consentAccepted}
+                onChange={(e) => setConsentAccepted(e.target.checked)}
+                className="mt-0.5 h-4 w-4 rounded border-slate-300 text-blue-600"
+              />
+              <span>
+                I consent to SmartClinic storing my account and health visit details strictly for queue, prescription,
+                and pharmacy workflows under the <strong>DPDP Act 2023</strong> privacy notice (export or erase anytime).
+              </span>
+            </label>
+          )}
 
           <button
             type="submit"

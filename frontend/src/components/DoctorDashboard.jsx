@@ -171,8 +171,15 @@ export default function DoctorDashboard() {
   function handleAttachmentChange(e) {
     const file = e.target.files?.[0];
     if (!file) return;
+    const allowedTypes = ["image/png", "image/jpeg", "image/webp", "application/pdf"];
+    if (!allowedTypes.includes(file.type)) {
+      setError("Only PNG, JPEG, WEBP images or PDF files are allowed.");
+      e.target.value = "";
+      return;
+    }
     if (file.size > 2 * 1024 * 1024) {
       setError("Attachment must be 2 MB or smaller.");
+      e.target.value = "";
       return;
     }
     const reader = new FileReader();
@@ -601,7 +608,7 @@ export default function DoctorDashboard() {
                     {attachmentName || "Choose File"}
                     <input
                       type="file"
-                      accept="image/*,.pdf"
+                      accept="image/png,image/jpeg,image/webp,application/pdf"
                       onChange={handleAttachmentChange}
                       className="hidden"
                     />

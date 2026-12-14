@@ -129,6 +129,7 @@ def seed_database(force: bool = False) -> dict:
 
         if force:
             for table in (
+                "audit_logs",
                 "adherence_logs",
                 "reservations",
                 "store_inventory",
@@ -136,6 +137,7 @@ def seed_database(force: bool = False) -> dict:
                 "prescription_items",
                 "prescriptions",
                 "intake_forms",
+                "payments",
                 "appointments",
                 "doctor_availability",
                 "medicines",

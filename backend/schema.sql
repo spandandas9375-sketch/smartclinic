@@ -11,6 +11,8 @@ CREATE TABLE IF NOT EXISTS users (
     specialty TEXT,
     city TEXT NOT NULL DEFAULT 'Bhubaneswar',
     allergies TEXT NOT NULL DEFAULT '',
+    consent_given_at TEXT,
+    privacy_notice_version TEXT,
     created_at TEXT NOT NULL DEFAULT (datetime('now'))
 );
 
@@ -39,7 +41,10 @@ CREATE TABLE IF NOT EXISTS appointments (
     booking_type TEXT NOT NULL DEFAULT 'normal'
         CHECK (booking_type IN ('normal', 'emergency')),
     advance_paid REAL NOT NULL DEFAULT 0.0,
-    payment_method TEXT NOT NULL DEFAULT 'UPI Demo',
+    payment_method TEXT NOT NULL DEFAULT 'UPI',
+    payment_gateway TEXT NOT NULL DEFAULT 'razorpay_sandbox',
+    payment_order_id TEXT,
+    payment_id TEXT,
     payment_status TEXT NOT NULL DEFAULT 'paid'
         CHECK (payment_status IN ('pending', 'paid', 'refund_eligible', 'refunded')),
     token_number TEXT NOT NULL,
@@ -49,11 +54,38 @@ CREATE TABLE IF NOT EXISTS appointments (
         CHECK (status IN ('booked', 'waiting', 'in_consultation', 'on_hold', 'completed', 'cancelled')),
     started_at TEXT,
     completed_at TEXT,
+    idempotency_key TEXT,
     created_at TEXT NOT NULL DEFAULT (datetime('now'))
 );
 
 CREATE INDEX IF NOT EXISTS idx_appointments_doc_date ON appointments (doctor_id, date, status);
 CREATE INDEX IF NOT EXISTS idx_appointments_patient ON appointments (patient_id, date);
+
+CREATE TABLE IF NOT EXISTS payments (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    order_id TEXT NOT NULL UNIQUE,
+    payment_id TEXT,
+    signature TEXT,
+    patient_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+    doctor_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+    appointment_id INTEGER REFERENCES appointments(id) ON DELETE SET NULL,
+    appointment_date TEXT NOT NULL,
+    slot_time TEXT NOT NULL,
+    booking_type TEXT NOT NULL CHECK (booking_type IN ('normal', 'emergency')),
+    amount_inr REAL NOT NULL CHECK (amount_inr >= 0),
+    amount_paise INTEGER NOT NULL CHECK (amount_paise >= 0),
+    currency TEXT NOT NULL DEFAULT 'INR',
+    gateway TEXT NOT NULL CHECK (gateway IN ('razorpay', 'razorpay_sandbox')),
+    method TEXT NOT NULL DEFAULT 'UPI',
+    status TEXT NOT NULL DEFAULT 'created'
+        CHECK (status IN ('created', 'paid', 'failed', 'refund_eligible', 'refunded')),
+    refund_id TEXT,
+    idempotency_key TEXT,
+    created_at TEXT NOT NULL DEFAULT (datetime('now')),
+    verified_at TEXT
+);
+
+CREATE INDEX IF NOT EXISTS idx_payments_patient ON payments (patient_id, created_at);
 
 CREATE TABLE IF NOT EXISTS intake_forms (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -144,3 +176,18 @@ CREATE TABLE IF NOT EXISTS adherence_logs (
     taken_at TEXT NOT NULL DEFAULT (datetime('now')),
     UNIQUE (prescription_item_id, dose_slot, taken_date)
 );
+
+CREATE TABLE IF NOT EXISTS audit_logs (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    actor_user_id INTEGER REFERENCES users(id) ON DELETE SET NULL,
+    actor_role TEXT,
+    action TEXT NOT NULL,
+    resource_type TEXT NOT NULL,
+    resource_id TEXT,
+    details_json TEXT NOT NULL DEFAULT '{}',
+    request_id TEXT,
+    created_at TEXT NOT NULL DEFAULT (datetime('now'))
+);
+
+CREATE INDEX IF NOT EXISTS idx_audit_logs_created ON audit_logs (created_at);
+CREATE INDEX IF NOT EXISTS idx_audit_logs_actor ON audit_logs (actor_user_id, action);

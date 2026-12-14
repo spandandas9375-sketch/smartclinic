@@ -1,10 +1,12 @@
 import { useEffect, useRef } from "react";
 import L from "leaflet";
+import { escapeHtml } from "../utils/html";
 
 function buildPinIcon(bgColor, borderColor, labelText) {
+  const safeLabel = escapeHtml(labelText);
   return L.divIcon({
     className: "",
-    html: `<div style="display:flex;align-items:center;justify-content:center;padding:4px 8px;border-radius:9999px;background:${bgColor};color:#fff;font-size:11px;font-weight:700;border:2px solid ${borderColor};box-shadow:0 2px 6px rgba(15,23,42,0.25);white-space:nowrap;">${labelText}</div>`,
+    html: `<div style="display:flex;align-items:center;justify-content:center;padding:4px 8px;border-radius:9999px;background:${bgColor};color:#fff;font-size:11px;font-weight:700;border:2px solid ${borderColor};box-shadow:0 2px 6px rgba(15,23,42,0.25);white-space:nowrap;">${safeLabel}</div>`,
     iconSize: [100, 28],
     iconAnchor: [50, 14],
   });
@@ -58,7 +60,8 @@ export default function StoreMap({ patientLat, patientLng, stores, selectedStore
             ? "#d97706"
             : "#64748b";
       const border = store.store_id === selectedStoreId ? "#facc15" : "#ffffff";
-      const label = store.is_best_choice ? `★ ${store.name.split(" ")[0]}` : store.name.split(" ")[0];
+      const shortName = String(store.name || "Store").split(" ")[0];
+      const label = store.is_best_choice ? `★ ${shortName}` : shortName;
 
       const marker = L.marker([store.latitude, store.longitude], {
         icon: buildPinIcon(bg, border, label),
@@ -66,9 +69,9 @@ export default function StoreMap({ patientLat, patientLng, stores, selectedStore
 
       marker.bindPopup(
         `<div style="font-size:12px;">
-          <strong>${store.name}</strong><br/>
-          ${store.fulfilled_count}/${store.total_items} Rx items • ${store.distance_km} km<br/>
-          Est. Rs. ${store.total_estimated_cost}
+          <strong>${escapeHtml(store.name)}</strong><br/>
+          ${escapeHtml(store.fulfilled_count)}/${escapeHtml(store.total_items)} Rx items • ${escapeHtml(store.distance_km)} km<br/>
+          Est. Rs. ${escapeHtml(store.total_estimated_cost)}
         </div>`
       );
       marker.on("click", () => onSelectStore?.(store.store_id));
@@ -85,6 +88,7 @@ export default function StoreMap({ patientLat, patientLng, stores, selectedStore
   return (
     <div
       ref={containerRef}
+      aria-label="Map of nearby medical stores"
       className="h-80 w-full overflow-hidden rounded-2xl border border-slate-200 shadow-xs sm:h-96"
     />
   );

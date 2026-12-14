@@ -1,0 +1,29 @@
+services:
+  backend:
+    build: ./backend
+    ports:
+      - "8000:8000"
+    environment:
+      SMARTCLINIC_ENV: development
+      SMARTCLINIC_SECRET: ${SMARTCLINIC_SECRET:-local-docker-dev-secret-change-in-prod-12345}
+      SMARTCLINIC_AUTO_SEED: ${SMARTCLINIC_AUTO_SEED:-true}
+      SMARTCLINIC_DEMO_MODE: ${SMARTCLINIC_DEMO_MODE:-true}
+      SMARTCLINIC_DB_PATH: /data/smartclinic.db
+      ALLOWED_ORIGINS: http://localhost:5173,http://127.0.0.1:5173,http://localhost:8080
+      RAZORPAY_KEY_ID: ${RAZORPAY_KEY_ID:-}
+      RAZORPAY_KEY_SECRET: ${RAZORPAY_KEY_SECRET:-}
+    volumes:
+      - smartclinic_data:/data
+
+  frontend:
+    build:
+      context: ./frontend
+      args:
+        VITE_API_URL: ""
+    ports:
+      - "8080:80"
+    depends_on:
+      - backend
+
+volumes:
+  smartclinic_data:
