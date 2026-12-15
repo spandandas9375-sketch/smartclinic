@@ -5,6 +5,8 @@ import {
   Building2,
   Clock,
   ExternalLink,
+  Eye,
+  EyeOff,
   KeyRound,
   Stethoscope,
   UserRound,
@@ -76,6 +78,7 @@ export default function LoginView({ onAuthenticated, healthCounts, healthMeta, a
   const [authTab, setAuthTab] = useState("login");
   const [identifier, setIdentifier] = useState("");
   const [password, setPassword] = useState("");
+  const [showPassword, setShowPassword] = useState(false);
   const [cityOptions, setCityOptions] = useState(FALLBACK_CITY_LIST);
 
   // Live departure board state (real API data only)
@@ -137,6 +140,7 @@ export default function LoginView({ onAuthenticated, healthCounts, healthMeta, a
     setAuthTab("login");
     setIdentifier("");
     setPassword("");
+    setShowPassword(false);
     setError("");
     window.scrollTo({ top: 0, behavior: "instant" });
   }
@@ -146,6 +150,7 @@ export default function LoginView({ onAuthenticated, healthCounts, healthMeta, a
     setError("");
     setIdentifier("");
     setPassword("");
+    setShowPassword(false);
   }
 
   async function handleSubmit(e) {
@@ -518,6 +523,12 @@ export default function LoginView({ onAuthenticated, healthCounts, healthMeta, a
   }
 
   const PortalIcon = portal.icon;
+  const demoSeedMissing =
+    apiOnline &&
+    healthMeta &&
+    !healthMeta.demo_mode &&
+    healthCounts?.patients === 0 &&
+    healthCounts?.doctors === 0;
 
   return (
     <div className="sc-wrap py-10 lg:py-14">
@@ -543,6 +554,12 @@ export default function LoginView({ onAuthenticated, healthCounts, healthMeta, a
               Demo accounts (password: <span className="sc-mono">demo1234</span>)
             </div>
             <p className="mt-1 text-[12px] text-[var(--sc-shell-muted)]">Select an account to fill the sign-in form.</p>
+            {demoSeedMissing && (
+              <div className="mt-3 rounded-[6px] border border-[#e2cba0]/50 bg-[#864f0e]/30 px-3 py-2 text-[12px] leading-[1.45] text-[#f8f0df]">
+                Demo seed data is disabled on this server. Set <span className="sc-mono">SMARTCLINIC_AUTO_SEED=true</span>{" "}
+                and redeploy, or create a new account.
+              </div>
+            )}
             <div className="mt-3 flex flex-col gap-2">
               {portal.demos.map((d) => (
                 <button
@@ -611,6 +628,7 @@ export default function LoginView({ onAuthenticated, healthCounts, healthMeta, a
                 <input
                   id="auth-identifier"
                   required
+                  autoComplete="username"
                   value={identifier}
                   onChange={(e) => setIdentifier(e.target.value)}
                   placeholder={portal.placeholderId}
@@ -724,16 +742,32 @@ export default function LoginView({ onAuthenticated, healthCounts, healthMeta, a
               <label htmlFor="auth-password" className="sc-label">
                 Password
               </label>
-              <input
-                id="auth-password"
-                type="password"
-                required
-                minLength={authTab === "register" ? 6 : 1}
-                value={password}
-                onChange={(e) => setPassword(e.target.value)}
-                placeholder={authTab === "register" ? "At least 6 characters" : "Enter password"}
-                className="sc-input"
-              />
+              <div className="relative">
+                <input
+                  id="auth-password"
+                  type={showPassword ? "text" : "password"}
+                  required
+                  autoComplete={authTab === "login" ? "current-password" : "new-password"}
+                  minLength={authTab === "register" ? 6 : 1}
+                  value={password}
+                  onChange={(e) => setPassword(e.target.value)}
+                  placeholder={authTab === "register" ? "At least 6 characters" : "Enter password"}
+                  className="sc-input !pr-11"
+                />
+                <button
+                  type="button"
+                  aria-label={showPassword ? "Hide password" : "Show password"}
+                  aria-pressed={showPassword}
+                  onClick={() => setShowPassword((prev) => !prev)}
+                  className="absolute right-1.5 top-1/2 flex h-9 w-9 -translate-y-1/2 items-center justify-center rounded-[5px] text-[var(--sc-muted)] transition hover:bg-[var(--sc-inset)] hover:text-[var(--sc-ink)]"
+                >
+                  {showPassword ? (
+                    <EyeOff className="h-4 w-4" aria-hidden="true" />
+                  ) : (
+                    <Eye className="h-4 w-4" aria-hidden="true" />
+                  )}
+                </button>
+              </div>
             </div>
 
             {authTab === "register" && (

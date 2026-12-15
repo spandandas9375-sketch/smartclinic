@@ -48,7 +48,9 @@ IS_EPHEMERAL_STORAGE = IS_VERCEL or not os.access(BASE_DIR, os.W_OK)
 DEFAULT_DB_PATH = Path("/tmp/smartclinic.db") if IS_EPHEMERAL_STORAGE else BASE_DIR / "smartclinic.db"
 DB_PATH = Path(os.environ.get("SMARTCLINIC_DB_PATH", str(DEFAULT_DB_PATH)))
 
-AUTO_SEED = _parse_bool(os.environ.get("SMARTCLINIC_AUTO_SEED"), default=not IS_PRODUCTION)
+# Default-seed in local dev and ephemeral Vercel demo deployments (opt out via SMARTCLINIC_AUTO_SEED=false).
+# Non-Vercel production servers with persistent storage still keep AUTO_SEED=false by default.
+AUTO_SEED = _parse_bool(os.environ.get("SMARTCLINIC_AUTO_SEED"), default=(not IS_PRODUCTION or IS_VERCEL))
 DEMO_MODE = _parse_bool(os.environ.get("SMARTCLINIC_DEMO_MODE"), default=AUTO_SEED)
 
 TOKEN_TTL_SECONDS = int(os.environ.get("SMARTCLINIC_TOKEN_TTL_SECONDS", str(60 * 60 * 12)))

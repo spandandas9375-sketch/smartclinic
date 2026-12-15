@@ -79,7 +79,7 @@ cd backend && .venv/bin/python seed.py
 |---|---|---|
 | `SMARTCLINIC_ENV` | `development` (`production` on Vercel) | Controls fail-fast secret check & CORS localhost origins |
 | `SMARTCLINIC_SECRET` | Ephemeral dev random (required in prod) | Min 16-char signing key for JWT & sandbox HMAC |
-| `SMARTCLINIC_AUTO_SEED` | `true` (dev), `false` (prod/Vercel) | Set `true` only for demo environments |
+| `SMARTCLINIC_AUTO_SEED` | `true` (dev & Vercel), `false` (other prod) | Set `false` on Vercel to disable demo seeding |
 | `SMARTCLINIC_DEMO_MODE` | Follows `SMARTCLINIC_AUTO_SEED` | Surfaces demo notice banner on the landing page |
 | `SMARTCLINIC_DB_PATH` | `backend/smartclinic.db` (`/tmp/...` on Vercel) | SQLite database file path |
 | `ALLOWED_ORIGINS` | Dev localhost / Vercel URL | Comma-separated exact CORS origins (no wildcard `*.vercel.app`) |

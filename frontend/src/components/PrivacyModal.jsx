@@ -1,11 +1,12 @@
 import { useEffect, useState } from "react";
-import { Download, ShieldCheck, Trash2, X } from "lucide-react";
+import { Download, Eye, EyeOff, ShieldCheck, Trash2, X } from "lucide-react";
 import { api } from "../api/client";
 import { downloadJsonFile } from "../utils/html";
 import { useToast } from "./ToastProvider";
 
 export default function PrivacyModal({ open, user, onClose, onDeleted }) {
   const [password, setPassword] = useState("");
+  const [showPassword, setShowPassword] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const toast = useToast();
@@ -116,14 +117,30 @@ export default function PrivacyModal({ open, user, onClose, onDeleted }) {
           <label htmlFor="delete-account-password" className="sc-label text-[var(--sc-danger)]">
             Delete account permanently (confirm password)
           </label>
-          <input
-            id="delete-account-password"
-            type="password"
-            value={password}
-            onChange={(e) => setPassword(e.target.value)}
-            placeholder="Enter current password"
-            className="sc-input"
-          />
+          <div className="relative">
+            <input
+              id="delete-account-password"
+              type={showPassword ? "text" : "password"}
+              autoComplete="current-password"
+              value={password}
+              onChange={(e) => setPassword(e.target.value)}
+              placeholder="Enter current password"
+              className="sc-input !pr-11"
+            />
+            <button
+              type="button"
+              aria-label={showPassword ? "Hide password" : "Show password"}
+              aria-pressed={showPassword}
+              onClick={() => setShowPassword((prev) => !prev)}
+              className="absolute right-1.5 top-1/2 flex h-9 w-9 -translate-y-1/2 items-center justify-center rounded-[5px] text-[var(--sc-muted)] transition hover:bg-[var(--sc-inset)] hover:text-[var(--sc-ink)]"
+            >
+              {showPassword ? (
+                <EyeOff className="h-4 w-4" aria-hidden="true" />
+              ) : (
+                <Eye className="h-4 w-4" aria-hidden="true" />
+              )}
+            </button>
+          </div>
           <button type="submit" disabled={busy} className="sc-btn sc-btn-danger-solid w-full">
             <Trash2 className="h-4 w-4" aria-hidden="true" />
             Delete my account

@@ -53,6 +53,28 @@ class SmartClinicUnitTests(unittest.TestCase):
         self.assertEqual(origins, ["https://smartclinic-green.vercel.app"])
         self.assertNotIn("http://localhost:5173", origins)
 
+    def test_auto_seed_defaults(self):
+        cases = [
+            ({"VERCEL": "1"}, True),
+            ({"VERCEL": "1", "SMARTCLINIC_AUTO_SEED": "false"}, False),
+            ({"SMARTCLINIC_ENV": "production"}, False),
+        ]
+        for overrides, expected in cases:
+            env = os.environ.copy()
+            env.pop("VERCEL", None)
+            env.pop("SMARTCLINIC_ENV", None)
+            env.pop("SMARTCLINIC_AUTO_SEED", None)
+            env.update(overrides)
+            res = subprocess.run(
+                [sys.executable, "-c", "import sys; sys.path.insert(0, '.'); import config; print(config.AUTO_SEED)"],
+                cwd=BACKEND_DIR,
+                env=env,
+                capture_output=True,
+                text=True,
+                check=True,
+            )
+            self.assertEqual(res.stdout.strip(), str(expected), msg=f"overrides={overrides}")
+
 
 class SmartClinicApiIntegrationTests(unittest.TestCase):
     @classmethod
