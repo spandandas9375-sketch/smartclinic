@@ -12,11 +12,11 @@ const PharmacyDashboard = lazy(() => import("./components/PharmacyDashboard"));
 
 function PortalLoadingFallback() {
   return (
-    <div className="mx-auto max-w-7xl space-y-4 px-4 py-10 sm:px-6">
-      <div className="h-24 animate-pulse rounded-2xl border border-slate-200 bg-white" />
+    <div className="sc-wrap space-y-4 py-8">
+      <div className="h-24 animate-pulse rounded-[14px] border border-[var(--sc-border)] bg-[var(--sc-surface)]" />
       <div className="grid gap-4 md:grid-cols-2">
-        <div className="h-48 animate-pulse rounded-2xl border border-slate-200 bg-white" />
-        <div className="h-48 animate-pulse rounded-2xl border border-slate-200 bg-white" />
+        <div className="h-44 animate-pulse rounded-[14px] border border-[var(--sc-border)] bg-[var(--sc-surface)]" />
+        <div className="h-44 animate-pulse rounded-[14px] border border-[var(--sc-border)] bg-[var(--sc-surface)]" />
       </div>
     </div>
   );
@@ -71,40 +71,59 @@ export default function App() {
     setPrivacyOpen(false);
   }
 
+  function handleGoHome() {
+    if (!user) {
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+  }
+
   return (
     <ErrorBoundary>
       <ToastProvider>
-        <div className="min-h-screen bg-slate-50">
+        <div className="flex min-h-screen flex-col bg-[var(--sc-bg)] text-[var(--sc-ink)]">
           <TopBar
             user={user}
             apiOnline={apiOnline}
             onLogout={handleLogout}
             onOpenPrivacy={() => setPrivacyOpen(true)}
+            onGoHome={handleGoHome}
           />
 
           {!apiOnline && !checkingSession && (
-            <div className="mx-auto mt-6 max-w-4xl rounded-2xl border border-rose-200 bg-rose-50 p-4 text-xs text-rose-800">
-              <strong>Backend is not running at {api.baseUrl || "this origin"}.</strong> Start the FastAPI server from{" "}
-              <code>backend/</code> with{" "}
-              <code className="rounded bg-rose-100 px-1.5 py-0.5">uvicorn main:app --reload</code>
+            <div className="sc-wrap mt-5">
+              <div
+                role="alert"
+                className="rounded-[10px] border border-[var(--sc-danger-border)] bg-[var(--sc-danger-bg)] px-4 py-3 text-[13px] text-[var(--sc-danger)]"
+              >
+                <strong>Backend offline at {api.baseUrl || "this origin"}.</strong> Start the FastAPI server from{" "}
+                <code className="sc-mono rounded bg-white/70 px-1.5 py-0.5">backend/</code> with{" "}
+                <code className="sc-mono rounded bg-white/70 px-1.5 py-0.5">uvicorn main:app --reload</code>.
+              </div>
             </div>
           )}
 
-          {checkingSession ? (
-            <div className="py-20 text-center text-sm text-slate-500">Connecting to SmartClinic...</div>
-          ) : !user ? (
-            <LoginView onAuthenticated={handleAuthenticated} healthCounts={healthCounts} healthMeta={healthMeta} />
-          ) : (
-            <Suspense fallback={<PortalLoadingFallback />}>
-              {user.role === "doctor" ? (
-                <DoctorDashboard />
-              ) : user.role === "pharmacy" ? (
-                <PharmacyDashboard />
-              ) : (
-                <PatientDashboard user={user} onUserUpdated={setUser} />
-              )}
-            </Suspense>
-          )}
+          <main id="main-content" className="flex-1">
+            {checkingSession ? (
+              <PortalLoadingFallback />
+            ) : !user ? (
+              <LoginView
+                onAuthenticated={handleAuthenticated}
+                healthCounts={healthCounts}
+                healthMeta={healthMeta}
+                apiOnline={apiOnline}
+              />
+            ) : (
+              <Suspense fallback={<PortalLoadingFallback />}>
+                {user.role === "doctor" ? (
+                  <DoctorDashboard />
+                ) : user.role === "pharmacy" ? (
+                  <PharmacyDashboard />
+                ) : (
+                  <PatientDashboard user={user} onUserUpdated={setUser} />
+                )}
+              </Suspense>
+            )}
+          </main>
 
           <PrivacyModal
             open={privacyOpen}

@@ -15,7 +15,7 @@ export default function AlternativesModal({ data, onClose }) {
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 p-4"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-[#082529]/60 p-4 backdrop-blur-xs"
       onClick={(e) => {
         if (e.target === e.currentTarget) onClose?.();
       }}
@@ -24,46 +24,42 @@ export default function AlternativesModal({ data, onClose }) {
         role="dialog"
         aria-modal="true"
         aria-labelledby="alt-modal-title"
-        className="w-full max-w-md rounded-3xl bg-white p-6 shadow-xl"
+        className="sc-surface w-full max-w-md p-6"
+        style={{ boxShadow: "var(--sc-shadow-md)" }}
       >
-        <div className="flex items-start justify-between gap-3">
+        <div className="flex items-start justify-between gap-3 border-b border-[var(--sc-border)] pb-3.5">
           <div>
-            <h3 id="alt-modal-title" className="text-base font-bold text-slate-900">
+            <h3 id="alt-modal-title" className="text-[17px] font-semibold text-[var(--sc-ink)]">
               Alternatives for {data.prescribed.brand_name}
             </h3>
-            <p className="text-xs font-medium text-blue-700">{data.prescribed.composition}</p>
+            <p className="mt-0.5 text-[13px] font-medium text-[var(--sc-accent)]">{data.prescribed.composition}</p>
           </div>
           <button
             type="button"
             aria-label="Close alternatives modal"
             onClick={onClose}
-            className="rounded-lg p-1 text-slate-500 hover:bg-slate-100 hover:text-slate-900"
+            className="flex h-9 w-9 items-center justify-center rounded-[6px] border border-[var(--sc-border)] text-[var(--sc-muted)] hover:bg-[var(--sc-inset)] hover:text-[var(--sc-ink)]"
           >
-            <X className="h-4 w-4" />
+            <X className="h-4 w-4" aria-hidden="true" />
           </button>
         </div>
 
-        <div className="mt-4 space-y-2">
+        <div className="mt-4 divide-y divide-[var(--sc-border)] rounded-[8px] border border-[var(--sc-border)]">
           {data.alternatives.map((alt) => (
-            <div
-              key={alt.id}
-              className="flex items-center justify-between rounded-xl border border-slate-200 p-3 text-xs"
-            >
+            <div key={alt.id} className="flex items-center justify-between gap-3 p-3.5 text-[13px]">
               <div>
-                <div className="font-bold text-slate-900">{alt.brand_name}</div>
-                <div className="text-slate-600">{alt.unit_label}</div>
+                <div className="font-semibold text-[var(--sc-ink)]">{alt.brand_name}</div>
+                <div className="text-[12px] text-[var(--sc-muted)]">{alt.unit_label}</div>
               </div>
-              <span className="rounded-lg bg-emerald-50 px-2.5 py-1 font-bold text-emerald-700">
-                Rs. {alt.approx_price}
-              </span>
+              <span className="sc-badge sc-badge-ok sc-mono">Rs. {alt.approx_price}</span>
             </div>
           ))}
           {!data.alternatives.length && (
-            <p className="text-xs text-slate-500">No alternative brands found for this composition.</p>
+            <p className="p-4 text-[13px] text-[var(--sc-muted)]">No alternative brands found for this composition.</p>
           )}
         </div>
 
-        <div className="mt-4 flex items-start gap-2 rounded-xl bg-amber-50 p-3 text-xs text-amber-900">
+        <div className="mt-4 flex items-start gap-2 rounded-[8px] border border-[var(--sc-warn-border)] bg-[var(--sc-warn-bg)] p-3 text-[13px] text-[var(--sc-warn)]">
           <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
           <span>{data.disclaimer}</span>
         </div>

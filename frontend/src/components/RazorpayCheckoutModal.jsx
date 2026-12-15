@@ -39,7 +39,7 @@ export default function RazorpayCheckoutModal({ order, user, onConfirm, onClose,
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/60 p-4 backdrop-blur-xs"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-[#082529]/60 p-4 backdrop-blur-xs"
       onClick={(e) => {
         if (e.target === e.currentTarget && !busy) onClose?.();
       }}
@@ -48,18 +48,19 @@ export default function RazorpayCheckoutModal({ order, user, onConfirm, onClose,
         role="dialog"
         aria-modal="true"
         aria-labelledby="checkout-modal-title"
-        className="w-full max-w-md overflow-hidden rounded-3xl bg-white shadow-2xl"
+        className="w-full max-w-md overflow-hidden rounded-[14px] border border-[var(--sc-border)] bg-[var(--sc-surface)]"
+        style={{ boxShadow: "var(--sc-shadow-md)" }}
       >
-        <div className="flex items-start justify-between bg-gradient-to-r from-blue-900 to-blue-700 p-5 text-white">
+        <div className="sc-on-dark flex items-start justify-between border-b border-[var(--sc-shell-line)] bg-[var(--sc-shell)] p-5 text-[var(--sc-shell-ink)]">
           <div>
-            <div className="text-xs font-semibold uppercase tracking-wider text-blue-100">
-              SmartClinic Checkout • Razorpay Sandbox
+            <div className="text-[12px] font-medium text-[var(--sc-shell-muted)]">
+              SmartClinic checkout · Razorpay sandbox
             </div>
-            <h3 id="checkout-modal-title" className="mt-1 text-xl font-extrabold">
+            <h3 id="checkout-modal-title" className="sc-mono mt-1 text-[24px] font-semibold leading-tight">
               Rs. {Number(order.amount_inr).toFixed(2)}
             </h3>
-            <p className="mt-0.5 text-xs text-blue-100">
-              {order.doctor_name} ({order.doctor_city}) • Order: {order.order_id}
+            <p className="mt-1 text-[12px] text-[var(--sc-shell-muted)]">
+              {order.doctor_name} ({order.doctor_city}) · <span className="sc-mono">{order.order_id}</span>
             </p>
           </div>
           <button
@@ -67,23 +68,21 @@ export default function RazorpayCheckoutModal({ order, user, onConfirm, onClose,
             aria-label="Close payment checkout"
             disabled={busy}
             onClick={onClose}
-            className="rounded-lg p-1 text-blue-100 hover:bg-white/15 hover:text-white"
+            className="flex h-9 w-9 items-center justify-center rounded-[6px] border border-[var(--sc-shell-line)] text-[var(--sc-shell-ink)] hover:bg-white/12"
           >
-            <X className="h-5 w-5" aria-hidden="true" />
+            <X className="h-4 w-4" aria-hidden="true" />
           </button>
         </div>
 
         <div className="space-y-4 p-5">
-          <div className="rounded-xl border border-amber-200 bg-amber-50 px-3.5 py-2.5 text-[11px] text-amber-900">
-            <strong>Test Sandbox Mode:</strong> Uses HMAC-SHA256 server signature verification matching live Razorpay.
-            Add <code>RAZORPAY_KEY_ID</code> &amp; <code>RAZORPAY_KEY_SECRET</code> env vars to enable real Razorpay
-            Checkout.
+          <div className="rounded-[8px] border border-[var(--sc-warn-border)] bg-[var(--sc-warn-bg)] px-3.5 py-2.5 text-[12px] leading-[1.5] text-[var(--sc-warn)]">
+            <strong>Sandbox mode:</strong> No real money is charged. Server verification still checks the HMAC-SHA256
+            signature. Add <code className="sc-mono">RAZORPAY_KEY_ID</code> and{" "}
+            <code className="sc-mono">RAZORPAY_KEY_SECRET</code> to enable live checkout.
           </div>
 
           <div className="space-y-2">
-            <div className="text-xs font-semibold uppercase tracking-wider text-slate-500">
-              Choose Payment Method
-            </div>
+            <div className="text-[13px] font-medium text-[var(--sc-ink)]">Payment method</div>
             {METHODS.map((m) => {
               const Icon = m.icon;
               const selected = method === m.id;
@@ -91,23 +90,26 @@ export default function RazorpayCheckoutModal({ order, user, onConfirm, onClose,
                 <button
                   key={m.id}
                   type="button"
+                  aria-pressed={selected}
                   onClick={() => setMethod(m.id)}
-                  className={`flex w-full items-center gap-3 rounded-2xl border p-3.5 text-left transition ${
+                  className={`flex w-full items-center gap-3 rounded-[10px] border p-3 text-left transition ${
                     selected
-                      ? "border-blue-600 bg-blue-50/70 ring-1 ring-blue-600"
-                      : "border-slate-200 hover:border-slate-300"
+                      ? "border-[var(--sc-accent)] bg-[var(--sc-accent-tint)]"
+                      : "border-[var(--sc-border)] bg-[var(--sc-surface)] hover:border-[var(--sc-border-strong)]"
                   }`}
                 >
-                  <div
-                    className={`flex h-9 w-9 items-center justify-center rounded-xl ${
-                      selected ? "bg-blue-600 text-white" : "bg-slate-100 text-slate-600"
+                  <span
+                    className={`flex h-9 w-9 items-center justify-center rounded-[6px] ${
+                      selected
+                        ? "bg-[var(--sc-accent)] text-white"
+                        : "border border-[var(--sc-border)] bg-[var(--sc-inset)] text-[var(--sc-ink)]"
                     }`}
                   >
-                    <Icon className="h-4 w-4" />
-                  </div>
+                    <Icon className="h-4 w-4" aria-hidden="true" />
+                  </span>
                   <div>
-                    <div className="text-xs font-bold text-slate-900">{m.label}</div>
-                    <div className="text-[11px] text-slate-500">{m.hint}</div>
+                    <div className="text-[13px] font-semibold text-[var(--sc-ink)]">{m.label}</div>
+                    <div className="text-[12px] text-[var(--sc-muted)]">{m.hint}</div>
                   </div>
                 </button>
               );
@@ -116,28 +118,34 @@ export default function RazorpayCheckoutModal({ order, user, onConfirm, onClose,
 
           {method === "UPI" && (
             <div>
-              <label className="mb-1 block text-xs font-medium text-slate-600">UPI ID (Demo)</label>
+              <label htmlFor="upi-demo-id" className="sc-label">
+                UPI ID (demo)
+              </label>
               <input
+                id="upi-demo-id"
                 value={upiId}
                 onChange={(e) => setUpiId(e.target.value)}
-                className="w-full rounded-xl border border-slate-200 px-3 py-2 text-xs outline-none focus:border-blue-500"
+                className="sc-input sc-mono"
               />
             </div>
           )}
 
           {method === "Card" && (
-            <div className="rounded-xl bg-slate-50 p-3 text-xs text-slate-600">
-              Test Card pre-selected: <strong>•••• •••• •••• 1111</strong> (Exp 12/30)
+            <div className="sc-inset sc-mono p-3 text-[12px] text-[var(--sc-ink)]">
+              Test card: •••• •••• •••• 1111 · Exp 12/30
             </div>
           )}
 
           {method === "Netbanking" && (
             <div>
-              <label className="mb-1 block text-xs font-medium text-slate-600">Select Bank</label>
+              <label htmlFor="netbanking-select" className="sc-label">
+                Bank
+              </label>
               <select
+                id="netbanking-select"
                 value={bank}
                 onChange={(e) => setBank(e.target.value)}
-                className="w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs outline-none focus:border-blue-500"
+                className="sc-input"
               >
                 <option>State Bank of India</option>
                 <option>HDFC Bank</option>
@@ -147,21 +155,21 @@ export default function RazorpayCheckoutModal({ order, user, onConfirm, onClose,
             </div>
           )}
 
-          <div className="flex items-center justify-between border-t border-slate-100 pt-3 text-xs text-slate-500">
-            <span className="inline-flex items-center gap-1">
-              <ShieldCheck className="h-4 w-4 text-emerald-600" />
-              Signed HMAC-SHA256 verification
+          <div className="flex items-center justify-between border-t border-[var(--sc-border)] pt-3 text-[12px] text-[var(--sc-muted)]">
+            <span className="inline-flex items-center gap-1.5">
+              <ShieldCheck className="h-4 w-4 text-[var(--sc-ok)]" aria-hidden="true" />
+              HMAC-SHA256 verified
             </span>
-            <span>{user?.phone}</span>
+            <span className="sc-mono">{user?.phone}</span>
           </div>
 
           <button
             type="button"
             disabled={busy}
             onClick={() => onConfirm(method)}
-            className="w-full rounded-xl bg-blue-600 py-3 text-sm font-bold text-white transition hover:bg-blue-700 disabled:opacity-50"
+            className="sc-btn sc-btn-primary w-full"
           >
-            {busy ? "Verifying Payment..." : `Pay Rs. ${Number(order.amount_inr).toFixed(2)} Securely`}
+            {busy ? "Verifying payment..." : `Complete Rs. ${Number(order.amount_inr).toFixed(2)} sandbox payment`}
           </button>
         </div>
       </div>

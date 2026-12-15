@@ -44,25 +44,26 @@ export function ToastProvider({ children }) {
           const Icon = t.type === "success" ? CheckCircle2 : t.type === "error" ? XCircle : Info;
           const tone =
             t.type === "success"
-              ? "border-emerald-200 bg-emerald-50 text-emerald-900"
+              ? "border-[var(--sc-ok-border)] bg-[var(--sc-ok-bg)] text-[var(--sc-ok)]"
               : t.type === "error"
-                ? "border-rose-200 bg-rose-50 text-rose-900"
-                : "border-blue-200 bg-blue-50 text-blue-900";
+                ? "border-[var(--sc-danger-border)] bg-[var(--sc-danger-bg)] text-[var(--sc-danger)]"
+                : "border-[var(--sc-info-border)] bg-[var(--sc-info-bg)] text-[var(--sc-info)]";
           return (
             <div
               key={t.id}
               role="status"
-              className={`pointer-events-auto flex items-start gap-2.5 rounded-2xl border p-3.5 text-xs font-medium shadow-lg ${tone}`}
+              className={`pointer-events-auto flex items-start gap-2.5 rounded-[10px] border p-3.5 text-[13px] font-medium ${tone}`}
+              style={{ boxShadow: "var(--sc-shadow-md)" }}
             >
-              <Icon className="mt-0.5 h-4 w-4 shrink-0" />
+              <Icon className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
               <span className="flex-1 leading-relaxed">{t.message}</span>
               <button
                 type="button"
                 aria-label="Dismiss notification"
                 onClick={() => dismiss(t.id)}
-                className="rounded p-0.5 opacity-70 hover:opacity-100"
+                className="rounded p-0.5 opacity-75 hover:opacity-100"
               >
-                <X className="h-3.5 w-3.5" />
+                <X className="h-3.5 w-3.5" aria-hidden="true" />
               </button>
             </div>
           );

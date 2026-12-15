@@ -247,147 +247,184 @@ export default function DoctorDashboard() {
   });
   const selectedAppointment = queue.find((q) => String(q.id) === String(selectedAptId));
 
+  const nowServing = queue.find((q) => q.status === "in_consultation");
+
   return (
-    <div className="mx-auto max-w-7xl space-y-6 px-4 py-6 sm:px-6">
+    <div className="sc-wrap space-y-6 py-6">
       {notice && (
-        <div className="rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-2.5 text-xs font-medium text-emerald-800">
+        <div
+          role="status"
+          className="rounded-[8px] border border-[var(--sc-ok-border)] bg-[var(--sc-ok-bg)] px-4 py-2.5 text-[13px] font-medium text-[var(--sc-ok)]"
+        >
           {notice}
         </div>
       )}
       {error && (
-        <div className="rounded-xl border border-rose-200 bg-rose-50 px-4 py-2.5 text-xs font-medium text-rose-800">
+        <div
+          role="alert"
+          className="rounded-[8px] border border-[var(--sc-danger-border)] bg-[var(--sc-danger-bg)] px-4 py-2.5 text-[13px] font-medium text-[var(--sc-danger)]"
+        >
           {error}
         </div>
       )}
 
-      {/* KPI Cards */}
-      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-        <div className="rounded-2xl border border-slate-200 bg-white p-4 shadow-xs">
-          <div className="text-xs font-medium uppercase text-slate-500">Booked Today</div>
-          <div className="mt-1.5 text-2xl font-bold text-slate-900">{stats.booked_count ?? 0}</div>
-          <div className="mt-0.5 text-xs text-slate-500">
-            Normal: {stats.normal_booked_count ?? 0}/{availForm.max_patients} • Emergency:{" "}
-            {stats.emergency_booked_count ?? 0}/{availForm.emergency_slots}
+      {/* Signature OPD Status Plaque + Hairline KPI Row */}
+      <section className="sc-board sc-on-dark overflow-hidden" aria-label="Doctor shift summary">
+        <div className="flex flex-wrap items-center justify-between gap-4 border-b border-[var(--sc-shell-line)] px-5 py-4">
+          <div>
+            <h1 className="text-[13px] font-medium text-[var(--sc-shell-muted)]">Doctor queue desk</h1>
+            <div className="mt-1 flex flex-wrap items-center gap-3">
+              <span className="sc-mono rounded-[5px] bg-white/15 px-2.5 py-1 text-[17px] font-semibold text-white">
+                {nowServing ? nowServing.token_number : "Idle"}
+              </span>
+              <span className="text-[15px] font-medium text-[var(--sc-shell-ink)]">
+                {nowServing ? `In consultation: ${nowServing.patient_name}` : "No patient currently in consultation"}
+              </span>
+            </div>
           </div>
+          <span className="sc-mono rounded-[5px] border border-[var(--sc-shell-line)] bg-white/10 px-3 py-1.5 text-[12px] text-[var(--sc-shell-ink)]">
+            {availForm.is_open ? `Open until ${availForm.available_until}` : "Bookings closed"}
+          </span>
         </div>
-        <div className="rounded-2xl border border-slate-200 bg-white p-4 shadow-xs">
-          <div className="text-xs font-medium uppercase text-slate-500">Waiting in Queue</div>
-          <div className="mt-1.5 text-2xl font-bold text-blue-600">{stats.waiting_count ?? 0}</div>
-          <div className="mt-0.5 text-xs text-slate-500">
-            In consultation: {stats.in_consultation_count ?? 0}
-          </div>
-        </div>
-        <div className="rounded-2xl border border-slate-200 bg-white p-4 shadow-xs">
-          <div className="text-xs font-medium uppercase text-slate-500">Completed</div>
-          <div className="mt-1.5 text-2xl font-bold text-emerald-600">{stats.completed_count ?? 0}</div>
-          <div className="mt-0.5 text-xs text-slate-500">Digital Rx issued</div>
-        </div>
-        <div className="rounded-2xl border border-slate-200 bg-white p-4 shadow-xs">
-          <div className="text-xs font-medium uppercase text-slate-500">Rolling Avg Pace</div>
-          <div className="mt-1.5 text-2xl font-bold text-slate-900">{stats.rolling_avg_mins ?? 10} mins</div>
-          <div className="mt-0.5 text-xs text-slate-500">Auto-calibrates patient ETA</div>
-        </div>
-      </div>
 
-      {/* Availability & Shift Settings (Normal + Emergency Slots) */}
-      <section className="rounded-2xl border border-slate-200 bg-white p-5 shadow-xs">
-        <div className="flex flex-wrap items-center justify-between gap-3">
-          <div className="flex items-center gap-2 text-sm font-bold text-slate-900">
-            <Clock className="h-4 w-4 text-blue-600" />
-            Today's Shift, Normal &amp; Emergency Slot Controls
+        <dl className="grid grid-cols-2 divide-x divide-y divide-[var(--sc-shell-line)] lg:grid-cols-4 lg:divide-y-0">
+          <div className="px-5 py-4">
+            <dt className="text-[12px] text-[var(--sc-shell-muted)]">Booked today</dt>
+            <dd className="sc-mono mt-1 text-[24px] font-semibold text-white">{stats.booked_count ?? 0}</dd>
+            <div className="sc-mono mt-0.5 text-[12px] text-[var(--sc-shell-muted)]">
+              N {stats.normal_booked_count ?? 0}/{availForm.max_patients} · E {stats.emergency_booked_count ?? 0}/
+              {availForm.emergency_slots}
+            </div>
           </div>
-          <button
-            type="button"
-            disabled={busy}
-            onClick={handleCloseDay}
-            className="inline-flex items-center gap-1.5 rounded-xl border border-rose-200 bg-rose-50 px-3 py-1.5 text-xs font-semibold text-rose-700 hover:bg-rose-100"
-          >
-            <XCircle className="h-3.5 w-3.5" />
-            Close Day Early (Flag Refunds)
+          <div className="px-5 py-4">
+            <dt className="text-[12px] text-[var(--sc-shell-muted)]">Waiting</dt>
+            <dd className="sc-mono mt-1 text-[24px] font-semibold text-white">{stats.waiting_count ?? 0}</dd>
+            <div className="mt-0.5 text-[12px] text-[var(--sc-shell-muted)]">
+              In consult: <span className="sc-mono">{stats.in_consultation_count ?? 0}</span>
+            </div>
+          </div>
+          <div className="px-5 py-4">
+            <dt className="text-[12px] text-[var(--sc-shell-muted)]">Completed</dt>
+            <dd className="sc-mono mt-1 text-[24px] font-semibold text-[#98e0b7]">{stats.completed_count ?? 0}</dd>
+            <div className="mt-0.5 text-[12px] text-[var(--sc-shell-muted)]">Digital Rx issued</div>
+          </div>
+          <div className="px-5 py-4">
+            <dt className="text-[12px] text-[var(--sc-shell-muted)]">Rolling avg pace</dt>
+            <dd className="sc-mono mt-1 text-[24px] font-semibold text-white">{stats.rolling_avg_mins ?? 10}m</dd>
+            <div className="mt-0.5 text-[12px] text-[var(--sc-shell-muted)]">Calibrates patient ETA</div>
+          </div>
+        </dl>
+      </section>
+
+      {/* Availability & Shift Settings */}
+      <section className="sc-surface p-5">
+        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[var(--sc-border)] pb-3.5">
+          <div className="flex items-center gap-2 text-[15px] font-semibold text-[var(--sc-ink)]">
+            <Clock className="h-4 w-4 text-[var(--sc-accent)]" aria-hidden="true" />
+            Today's shift, normal &amp; emergency slot settings
+          </div>
+          <button type="button" disabled={busy} onClick={handleCloseDay} className="sc-btn sc-btn-sm sc-btn-danger">
+            <XCircle className="h-3.5 w-3.5" aria-hidden="true" />
+            Close day early
           </button>
         </div>
 
-        <form onSubmit={handleSaveAvailability} className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+        <form onSubmit={handleSaveAvailability} className="mt-4 grid gap-3.5 sm:grid-cols-2 lg:grid-cols-4">
           <div>
-            <label className="mb-1 block text-xs font-medium text-slate-600">Available Until</label>
+            <label htmlFor="doc-until" className="sc-label">
+              Available until
+            </label>
             <input
+              id="doc-until"
               type="time"
               value={availForm.available_until}
               onChange={(e) => setAvailForm({ ...availForm, available_until: e.target.value })}
-              className="w-full rounded-xl border border-slate-200 px-3 py-2 text-sm"
+              className="sc-input sc-mono"
             />
           </div>
           <div>
-            <label className="mb-1 block text-xs font-medium text-slate-600">Max Normal Patients</label>
+            <label htmlFor="doc-max" className="sc-label">
+              Max normal patients
+            </label>
             <input
+              id="doc-max"
               type="number"
               min={1}
               max={200}
               value={availForm.max_patients}
               onChange={(e) => setAvailForm({ ...availForm, max_patients: e.target.value })}
-              className="w-full rounded-xl border border-slate-200 px-3 py-2 text-sm"
+              className="sc-input sc-mono"
             />
           </div>
           <div>
-            <label className="mb-1 block text-xs font-medium text-slate-600">Normal Advance Fee (Rs.)</label>
+            <label htmlFor="doc-fee" className="sc-label">
+              Normal advance fee (Rs.)
+            </label>
             <input
+              id="doc-fee"
               type="number"
               min={0}
               value={availForm.advance_fee}
               onChange={(e) => setAvailForm({ ...availForm, advance_fee: e.target.value })}
-              className="w-full rounded-xl border border-slate-200 px-3 py-2 text-sm"
+              className="sc-input sc-mono"
             />
           </div>
           <div>
-            <label className="mb-1 block text-xs font-medium text-slate-600">Default Consult (mins)</label>
+            <label htmlFor="doc-avg" className="sc-label">
+              Default consult (mins)
+            </label>
             <input
+              id="doc-avg"
               type="number"
               min={3}
               max={60}
               value={availForm.avg_consult_mins}
               onChange={(e) => setAvailForm({ ...availForm, avg_consult_mins: e.target.value })}
-              className="w-full rounded-xl border border-slate-200 px-3 py-2 text-sm"
+              className="sc-input sc-mono"
             />
           </div>
 
           <div>
-            <label className="mb-1 block text-xs font-medium text-rose-700">Emergency Slots Reserved</label>
+            <label htmlFor="doc-emg-slots" className="sc-label text-[var(--sc-danger)]">
+              Emergency slots reserved
+            </label>
             <input
+              id="doc-emg-slots"
               type="number"
               min={0}
               max={50}
               value={availForm.emergency_slots}
               onChange={(e) => setAvailForm({ ...availForm, emergency_slots: e.target.value })}
-              className="w-full rounded-xl border border-rose-200 bg-rose-50/40 px-3 py-2 text-sm"
+              className="sc-input sc-mono !border-[var(--sc-danger-border)] !bg-[var(--sc-danger-bg)]/45"
             />
           </div>
           <div>
-            <label className="mb-1 block text-xs font-medium text-rose-700">Emergency Priority Fee (Rs.)</label>
+            <label htmlFor="doc-emg-fee" className="sc-label text-[var(--sc-danger)]">
+              Emergency fee (Rs.)
+            </label>
             <input
+              id="doc-emg-fee"
               type="number"
               min={0}
               value={availForm.emergency_fee}
               onChange={(e) => setAvailForm({ ...availForm, emergency_fee: e.target.value })}
-              className="w-full rounded-xl border border-rose-200 bg-rose-50/40 px-3 py-2 text-sm"
+              className="sc-input sc-mono !border-[var(--sc-danger-border)] !bg-[var(--sc-danger-bg)]/45"
             />
           </div>
           <div className="flex items-end">
-            <label className="flex w-full cursor-pointer items-center gap-2 rounded-xl border border-slate-200 px-3 py-2.5 text-xs font-medium text-slate-700">
+            <label className="sc-inset flex min-h-[44px] w-full cursor-pointer items-center gap-2.5 px-3 text-[13px] font-medium text-[var(--sc-ink)]">
               <input
                 type="checkbox"
+                className="h-4 w-4 accent-[#0b4a52]"
                 checked={availForm.is_open}
                 onChange={(e) => setAvailForm({ ...availForm, is_open: e.target.checked })}
               />
-              Accepting Bookings
+              Accepting bookings
             </label>
           </div>
           <div className="flex items-end">
-            <button
-              type="submit"
-              disabled={busy}
-              className="w-full rounded-xl bg-slate-900 py-2.5 text-xs font-semibold text-white hover:bg-slate-800"
-            >
-              Save Schedule &amp; Emergency Slots
+            <button type="submit" disabled={busy} className="sc-btn sc-btn-primary w-full">
+              Save daily schedule
             </button>
           </div>
         </form>
@@ -395,22 +432,28 @@ export default function DoctorDashboard() {
 
       <div className="grid gap-6 lg:grid-cols-12">
         {/* Live Queue Command Center */}
-        <section className="space-y-3 rounded-2xl border border-slate-200 bg-white p-5 shadow-xs lg:col-span-5">
-          <div className="flex items-center justify-between gap-2">
-            <div className="flex items-center gap-2 text-sm font-bold text-slate-900">
-              <Users className="h-4 w-4 text-blue-600" />
-              Live Patient Queue ({filteredQueue.length})
+        <section className="sc-surface space-y-4 p-5 lg:col-span-5">
+          <div className="flex items-center justify-between gap-2 border-b border-[var(--sc-border)] pb-3">
+            <div className="flex items-center gap-2 text-[15px] font-semibold text-[var(--sc-ink)]">
+              <Users className="h-4 w-4 text-[var(--sc-accent)]" aria-hidden="true" />
+              <span>
+                Patient queue (<span className="sc-mono">{filteredQueue.length}</span>)
+              </span>
             </div>
           </div>
 
           <div className="relative">
-            <Search className="pointer-events-none absolute left-3 top-2.5 h-3.5 w-3.5 text-slate-400" />
+            <Search
+              className="pointer-events-none absolute left-3 top-3.5 h-4 w-4 text-[var(--sc-muted)]"
+              aria-hidden="true"
+            />
             <input
               type="text"
+              aria-label="Search patient queue"
               value={queueSearch}
               onChange={(e) => setQueueSearch(e.target.value)}
-              placeholder="Search patient by name, token, or PAT-ID..."
-              className="w-full rounded-xl border border-slate-200 bg-slate-50 py-2 pl-8 pr-3 text-xs outline-none focus:border-blue-500 focus:bg-white"
+              placeholder="Search name, token, or PAT-ID"
+              className="sc-input !pl-9"
             />
           </div>
 
@@ -418,68 +461,67 @@ export default function DoctorDashboard() {
             {filteredQueue.map((apt) => {
               const isSelected = String(apt.id) === String(selectedAptId);
               const allergyText = apt.known_allergies || apt.profile_allergies;
+              const statusBadge =
+                apt.status === "in_consultation"
+                  ? "sc-badge-ok"
+                  : apt.status === "on_hold"
+                    ? "sc-badge-warn"
+                    : apt.status === "completed"
+                      ? "sc-badge-neutral"
+                      : apt.status === "cancelled"
+                        ? "sc-badge-danger"
+                        : "sc-badge-info";
+
               return (
-                <div
+                <article
                   key={apt.id}
                   onClick={() => setSelectedAptId(String(apt.id))}
-                  className={`cursor-pointer rounded-2xl border p-4 transition ${
-                    isSelected ? "border-blue-500 bg-blue-50/40" : "border-slate-200 hover:border-slate-300"
+                  className={`cursor-pointer rounded-[10px] border p-4 transition ${
+                    isSelected
+                      ? "border-[var(--sc-accent)] bg-[var(--sc-accent-tint)]/55"
+                      : "border-[var(--sc-border)] bg-[var(--sc-surface)] hover:border-[var(--sc-border-strong)]"
                   }`}
                 >
                   <div className="flex items-start justify-between gap-2">
                     <div>
                       <div className="flex flex-wrap items-center gap-2">
                         <span
-                          className={`rounded-lg px-2 py-0.5 text-xs font-bold text-white ${
-                            apt.booking_type === "emergency" ? "bg-rose-600" : "bg-slate-900"
+                          className={`sc-mono rounded-[4px] px-2 py-0.5 text-[12px] font-semibold text-white ${
+                            apt.booking_type === "emergency" ? "bg-[var(--sc-danger)]" : "bg-[var(--sc-shell)]"
                           }`}
                         >
                           {apt.token_number}
                         </span>
-                        <span className="text-sm font-bold text-slate-900">{apt.patient_name}</span>
+                        <span className="text-[14px] font-semibold text-[var(--sc-ink)]">{apt.patient_name}</span>
                         {apt.is_priority === 1 && (
-                          <span className="inline-flex items-center gap-1 rounded-full bg-rose-100 px-2 py-0.5 text-[10px] font-bold text-rose-700">
-                            <Flame className="h-3 w-3" />{" "}
-                            {apt.booking_type === "emergency" ? "EMERGENCY" : "PRIORITY"}
+                          <span className="sc-badge sc-badge-danger">
+                            <Flame className="h-3 w-3" aria-hidden="true" />
+                            {apt.booking_type === "emergency" ? "Emergency" : "Priority"}
                           </span>
                         )}
                       </div>
-                      <p className="mt-1 text-xs text-slate-500">
-                        {apt.patient_code} • Slot {apt.slot_time} • Paid Rs. {apt.advance_paid}
+                      <p className="sc-mono mt-1 text-[12px] text-[var(--sc-muted)]">
+                        {apt.patient_code} · {apt.slot_time} · Rs. {apt.advance_paid}
                       </p>
                     </div>
-                    <span
-                      className={`rounded-full px-2.5 py-0.5 text-[11px] font-semibold uppercase ${
-                        apt.status === "in_consultation"
-                          ? "bg-emerald-100 text-emerald-800"
-                          : apt.status === "on_hold"
-                            ? "bg-amber-100 text-amber-800"
-                            : apt.status === "completed"
-                              ? "bg-slate-100 text-slate-700"
-                              : apt.status === "cancelled"
-                                ? "bg-rose-100 text-rose-700"
-                                : "bg-blue-100 text-blue-800"
-                      }`}
-                    >
-                      {apt.status.replace("_", " ")}
-                    </span>
+                    <span className={`sc-badge capitalize ${statusBadge}`}>{apt.status.replace("_", " ")}</span>
                   </div>
 
                   {apt.symptoms && (
-                    <div className="mt-2.5 rounded-xl bg-slate-50 p-2.5 text-xs text-slate-700">
+                    <div className="mt-2.5 rounded-[8px] border border-[var(--sc-border)] bg-[var(--sc-bg)] p-2.5 text-[13px] text-[var(--sc-ink)]">
                       <div>
                         <strong>Intake:</strong> {apt.symptoms} ({apt.duration})
                       </div>
-                      {apt.vitals_note && <div>Vitals: {apt.vitals_note}</div>}
+                      {apt.vitals_note && <div className="mt-0.5 text-[var(--sc-muted)]">Vitals: {apt.vitals_note}</div>}
                       {allergyText && (
-                        <div className="mt-1 font-semibold text-rose-700">Allergies: {allergyText}</div>
+                        <div className="mt-1 font-semibold text-[var(--sc-danger)]">Allergies: {allergyText}</div>
                       )}
                     </div>
                   )}
 
                   {apt.prescription_id && (
-                    <div className="mt-2 text-[11px] font-semibold text-emerald-700">
-                      ✓ Digital Rx #{apt.prescription_id} published
+                    <div className="mt-2 text-[12px] font-semibold text-[var(--sc-ok)]">
+                      Digital Rx #{apt.prescription_id} published
                     </div>
                   )}
 
@@ -489,72 +531,72 @@ export default function DoctorDashboard() {
                         <button
                           type="button"
                           onClick={() => handleQueueAction(apt.id, "start")}
-                          className="inline-flex items-center gap-1 rounded-lg bg-emerald-600 px-2.5 py-1 text-[11px] font-semibold text-white hover:bg-emerald-700"
+                          className="sc-btn sc-btn-sm sc-btn-primary"
                         >
-                          <Play className="h-3 w-3" /> Call In
+                          <Play className="h-3 w-3" aria-hidden="true" /> Call in
                         </button>
                       )}
                       {apt.status !== "on_hold" && apt.status !== "in_consultation" && (
                         <button
                           type="button"
                           onClick={() => handleQueueAction(apt.id, "hold")}
-                          className="inline-flex items-center gap-1 rounded-lg bg-amber-100 px-2.5 py-1 text-[11px] font-semibold text-amber-800 hover:bg-amber-200"
+                          className="sc-btn sc-btn-sm border border-[var(--sc-warn-border)] bg-[var(--sc-warn-bg)] text-[var(--sc-warn)] hover:bg-[#f2e2c2]"
                         >
-                          <PauseCircle className="h-3 w-3" /> Hold (+2)
+                          <PauseCircle className="h-3 w-3" aria-hidden="true" /> Hold (+2)
                         </button>
                       )}
                       {apt.is_priority !== 1 && apt.status !== "in_consultation" && (
                         <button
                           type="button"
                           onClick={() => handleQueueAction(apt.id, "priority")}
-                          className="inline-flex items-center gap-1 rounded-lg bg-rose-100 px-2.5 py-1 text-[11px] font-semibold text-rose-700 hover:bg-rose-200"
+                          className="sc-btn sc-btn-sm sc-btn-danger"
                         >
-                          <Flame className="h-3 w-3" /> Priority
+                          <Flame className="h-3 w-3" aria-hidden="true" /> Priority
                         </button>
                       )}
                       <button
                         type="button"
                         onClick={() => handleQueueAction(apt.id, "complete")}
-                        className="inline-flex items-center gap-1 rounded-lg bg-slate-900 px-2.5 py-1 text-[11px] font-semibold text-white hover:bg-slate-800"
+                        className="sc-btn sc-btn-sm sc-btn-secondary"
                       >
-                        <CheckCircle2 className="h-3 w-3" /> Complete
+                        <CheckCircle2 className="h-3 w-3" aria-hidden="true" /> Complete
                       </button>
                     </div>
                   )}
-                </div>
+                </article>
               );
             })}
             {!filteredQueue.length && (
-              <p className="text-xs text-slate-500">No matching patients in today's queue.</p>
+              <p className="text-[13px] text-[var(--sc-muted)]">No matching patients in today's queue.</p>
             )}
           </div>
         </section>
 
         {/* Digital Prescription Builder */}
-        <section className="rounded-2xl border border-slate-200 bg-white p-5 shadow-xs lg:col-span-7">
-          <div className="flex flex-wrap items-center justify-between gap-2">
-            <div className="flex items-center gap-2 text-sm font-bold text-slate-900">
-              <FilePlus2 className="h-4 w-4 text-blue-600" />
-              Digital Prescription Uploader
+        <section className="sc-surface p-5 lg:col-span-7">
+          <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[var(--sc-border)] pb-3">
+            <div className="flex items-center gap-2 text-[15px] font-semibold text-[var(--sc-ink)]">
+              <FilePlus2 className="h-4 w-4 text-[var(--sc-accent)]" aria-hidden="true" />
+              Digital prescription uploader
             </div>
             {selectedAppointment && (
-              <span className="rounded-full bg-blue-50 px-3 py-1 text-xs font-semibold text-blue-700">
-                Writing Rx for {selectedAppointment.token_number} ({selectedAppointment.patient_name})
+              <span className="sc-badge sc-badge-info">
+                Rx for {selectedAppointment.token_number} · {selectedAppointment.patient_name}
               </span>
             )}
           </div>
 
           {safety.has_warnings && (
-            <div className="mt-4 space-y-2 rounded-2xl border border-rose-200 bg-rose-50 p-3.5 text-xs text-rose-800">
-              <div className="flex items-center gap-1.5 font-bold">
-                <AlertTriangle className="h-4 w-4" />
-                Clinical Safety Guardrail Triggered
+            <div className="mt-4 space-y-1.5 rounded-[8px] border border-[var(--sc-danger-border)] bg-[var(--sc-danger-bg)] p-3.5 text-[13px] text-[var(--sc-danger)]">
+              <div className="flex items-center gap-1.5 font-semibold">
+                <AlertTriangle className="h-4 w-4" aria-hidden="true" />
+                Clinical safety alert
               </div>
               {safety.allergy_warnings.map((w, idx) => (
-                <div key={`a-${idx}`}>• {w}</div>
+                <div key={`a-${idx}`}>· {w}</div>
               ))}
               {safety.duplicate_warnings.map((w, idx) => (
-                <div key={`d-${idx}`}>• {w}</div>
+                <div key={`d-${idx}`}>· {w}</div>
               ))}
             </div>
           )}
@@ -562,50 +604,55 @@ export default function DoctorDashboard() {
           <form onSubmit={handlePublishPrescription} className="mt-4 space-y-4">
             <div className="grid gap-4 sm:grid-cols-2">
               <div>
-                <label className="mb-1 block text-xs font-medium text-slate-700">Doctor's Advice</label>
+                <label htmlFor="rx-advice" className="sc-label">
+                  Doctor advice
+                </label>
                 <textarea
+                  id="rx-advice"
                   required
                   rows={3}
                   value={advice}
                   onChange={(e) => setAdvice(e.target.value)}
-                  placeholder="Diagnosis notes, rest instructions, warning signs..."
-                  className="w-full rounded-xl border border-slate-200 p-3 text-sm outline-none focus:border-blue-500"
+                  placeholder="Diagnosis notes, rest instructions, warning signs"
+                  className="sc-input"
                 />
               </div>
               <div>
-                <label className="mb-1 block text-xs font-medium text-slate-700">Diet to Follow</label>
+                <label htmlFor="rx-diet" className="sc-label">
+                  Diet plan
+                </label>
                 <textarea
+                  id="rx-diet"
                   required
                   rows={3}
                   value={dietPlan}
                   onChange={(e) => setDietPlan(e.target.value)}
-                  placeholder="Warm fluids, light meals, foods to avoid..."
-                  className="w-full rounded-xl border border-slate-200 p-3 text-sm outline-none focus:border-blue-500"
+                  placeholder="Warm fluids, light meals, foods to avoid"
+                  className="sc-input"
                 />
               </div>
             </div>
 
             <div className="grid gap-4 sm:grid-cols-2">
               <div>
-                <label className="mb-1 block text-xs font-medium text-slate-700">
-                  Clinical / Lab Note (optional)
+                <label htmlFor="rx-note" className="sc-label">
+                  Clinical or lab note (optional)
                 </label>
                 <input
+                  id="rx-note"
                   value={attachmentNote}
                   onChange={(e) => setAttachmentNote(e.target.value)}
-                  placeholder="e.g., CBC test advised if fever persists"
-                  className="w-full rounded-xl border border-slate-200 px-3 py-2 text-sm outline-none focus:border-blue-500"
+                  placeholder="CBC test advised if fever persists"
+                  className="sc-input"
                 />
               </div>
 
               <div>
-                <label className="mb-1 block text-xs font-medium text-slate-700">
-                  Upload Scanned Rx / Lab Report (Image or PDF, max 2 MB)
-                </label>
-                <div className="flex items-center gap-2">
-                  <label className="inline-flex cursor-pointer items-center gap-1.5 rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-100">
-                    <Paperclip className="h-3.5 w-3.5" />
-                    {attachmentName || "Choose File"}
+                <label className="sc-label">Scanned Rx or lab report (PNG/JPG/WEBP/PDF, max 2 MB)</label>
+                <div className="flex flex-wrap items-center gap-2">
+                  <label className="sc-btn sc-btn-secondary cursor-pointer">
+                    <Paperclip className="h-4 w-4" aria-hidden="true" />
+                    <span className="max-w-[180px] truncate">{attachmentName || "Choose file"}</span>
                     <input
                       type="file"
                       accept="image/png,image/jpeg,image/webp,application/pdf"
@@ -620,7 +667,7 @@ export default function DoctorDashboard() {
                         setAttachmentDataUrl("");
                         setAttachmentName("");
                       }}
-                      className="text-xs font-semibold text-rose-600 hover:underline"
+                      className="sc-btn sc-btn-sm sc-btn-danger"
                     >
                       Remove
                     </button>
@@ -633,37 +680,36 @@ export default function DoctorDashboard() {
               <img
                 src={attachmentDataUrl}
                 alt="Attachment preview"
-                className="max-h-32 rounded-xl border border-slate-200 object-contain"
+                className="max-h-32 rounded-[8px] border border-[var(--sc-border)] bg-white object-contain"
               />
             )}
 
             <div className="space-y-3">
               <div className="flex items-center justify-between">
-                <span className="text-xs font-bold uppercase tracking-wider text-slate-500">
-                  Medicines &amp; Timings
-                </span>
+                <span className="text-[13px] font-semibold text-[var(--sc-ink)]">Medicines &amp; timings</span>
                 <button
                   type="button"
                   onClick={() => setItems([...items, EMPTY_MED_ROW()])}
-                  className="inline-flex items-center gap-1 rounded-lg bg-blue-50 px-2.5 py-1 text-xs font-semibold text-blue-700 hover:bg-blue-100"
+                  className="sc-btn sc-btn-sm sc-btn-secondary"
                 >
-                  <Plus className="h-3.5 w-3.5" /> Add Medicine
+                  <Plus className="h-3.5 w-3.5" aria-hidden="true" /> Add medicine
                 </button>
               </div>
 
               {items.map((row, idx) => (
-                <div key={idx} className="space-y-2.5 rounded-2xl border border-slate-200 bg-slate-50/70 p-3.5">
+                <div key={idx} className="sc-inset space-y-2.5 p-3.5">
                   <div className="grid gap-2.5 sm:grid-cols-12">
                     <div className="sm:col-span-6">
                       <select
                         required
+                        aria-label={`Medicine ${idx + 1}`}
                         value={row.medicine_id}
                         onChange={(e) => {
                           const next = [...items];
                           next[idx].medicine_id = e.target.value;
                           setItems(next);
                         }}
-                        className="w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs font-medium"
+                        className="sc-input !min-h-[40px] !text-[13px]"
                       >
                         <option value="">Select medicine...</option>
                         {medicines.map((m) => (
@@ -676,19 +722,21 @@ export default function DoctorDashboard() {
                     <div className="sm:col-span-3">
                       <input
                         required
+                        aria-label={`Dosage for medicine ${idx + 1}`}
                         value={row.dosage}
                         onChange={(e) => {
                           const next = [...items];
                           next[idx].dosage = e.target.value;
                           setItems(next);
                         }}
-                        placeholder="Dosage (1 tab)"
-                        className="w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs"
+                        placeholder="1 tablet"
+                        className="sc-input !min-h-[40px] !text-[13px]"
                       />
                     </div>
                     <div className="sm:col-span-2">
                       <input
                         type="number"
+                        aria-label={`Duration in days for medicine ${idx + 1}`}
                         min={1}
                         max={90}
                         value={row.duration_days}
@@ -697,7 +745,7 @@ export default function DoctorDashboard() {
                           next[idx].duration_days = e.target.value;
                           setItems(next);
                         }}
-                        className="w-full rounded-xl border border-slate-200 bg-white px-2.5 py-2 text-xs"
+                        className="sc-input sc-mono !min-h-[40px] !text-[13px]"
                         title="Days"
                       />
                     </div>
@@ -705,21 +753,23 @@ export default function DoctorDashboard() {
                       {items.length > 1 && (
                         <button
                           type="button"
+                          aria-label={`Remove medicine ${idx + 1}`}
                           onClick={() => setItems(items.filter((_, i) => i !== idx))}
-                          className="rounded-lg p-1.5 text-rose-500 hover:bg-rose-50"
+                          className="flex h-9 w-9 items-center justify-center rounded-[6px] text-[var(--sc-danger)] hover:bg-[var(--sc-danger-bg)]"
                         >
-                          <Trash2 className="h-4 w-4" />
+                          <Trash2 className="h-4 w-4" aria-hidden="true" />
                         </button>
                       )}
                     </div>
                   </div>
 
-                  <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
-                    <div className="flex items-center gap-3">
+                  <div className="flex flex-wrap items-center justify-between gap-2 text-[13px]">
+                    <div className="flex flex-wrap items-center gap-3.5">
                       {["morning", "afternoon", "night"].map((slot) => (
-                        <label key={slot} className="inline-flex cursor-pointer items-center gap-1 capitalize">
+                        <label key={slot} className="inline-flex cursor-pointer items-center gap-1.5 capitalize">
                           <input
                             type="checkbox"
+                            className="h-4 w-4 accent-[#0b4a52]"
                             checked={row[slot]}
                             onChange={(e) => {
                               const next = [...items];
@@ -733,16 +783,17 @@ export default function DoctorDashboard() {
                     </div>
 
                     <select
+                      aria-label={`Meal rule for medicine ${idx + 1}`}
                       value={row.meal_rule}
                       onChange={(e) => {
                         const next = [...items];
                         next[idx].meal_rule = e.target.value;
                         setItems(next);
                       }}
-                      className="rounded-lg border border-slate-200 bg-white px-2.5 py-1 text-xs"
+                      className="sc-input !min-h-[36px] !w-auto !py-1 !text-[13px]"
                     >
-                      <option value="after_food">After Food</option>
-                      <option value="before_food">Before Food</option>
+                      <option value="after_food">After food</option>
+                      <option value="before_food">Before food</option>
                       <option value="anytime">Anytime</option>
                     </select>
                   </div>
@@ -750,13 +801,9 @@ export default function DoctorDashboard() {
               ))}
             </div>
 
-            <button
-              type="submit"
-              disabled={busy || !selectedAptId}
-              className="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-blue-600 py-3 text-sm font-semibold text-white transition hover:bg-blue-700 disabled:opacity-50"
-            >
-              <ClipboardCheck className="h-4 w-4" />
-              {busy ? "Publishing..." : "Publish Digital Prescription & Complete Consultation"}
+            <button type="submit" disabled={busy || !selectedAptId} className="sc-btn sc-btn-primary w-full">
+              <ClipboardCheck className="h-4 w-4" aria-hidden="true" />
+              {busy ? "Publishing..." : "Publish prescription & complete visit"}
             </button>
           </form>
         </section>

@@ -1,0 +1,296 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-12-14T21:18:00Z",
+  "title": "Design System: SmartClinic India",
+  "extensions": {
+    "colorMeta": {
+      "mineral-teal": {
+        "role": "primary",
+        "displayName": "Mineral Teal",
+        "canonical": "#0b4a52",
+        "tonalRamp": ["#052327", "#083940", "#0b4a52", "#14636d", "#2c7f88", "#5da3aa", "#9ec7cb", "#e2eeec"]
+      },
+      "mineral-teal-deep": {
+        "role": "primary",
+        "displayName": "Mineral Teal Deep",
+        "canonical": "#083940",
+        "tonalRamp": ["#041b1f", "#062a2f", "#083940", "#11515a", "#266e78", "#56959d", "#99bfc4", "#dfe9ea"]
+      },
+      "mineral-teal-tint": {
+        "role": "primary",
+        "displayName": "Mineral Teal Tint",
+        "canonical": "#e2eeec",
+        "tonalRamp": ["#0c2b2f", "#18464b", "#2a646a", "#47858b", "#71a6ab", "#a1c6c9", "#cbe0de", "#e2eeec"]
+      },
+      "alabaster-ground": {
+        "role": "neutral",
+        "displayName": "Alabaster Ground",
+        "canonical": "#f3f5f3",
+        "tonalRamp": ["#1d2420", "#38413c", "#56615b", "#77827c", "#99a39e", "#bcc3bf", "#dde1de", "#f3f5f3"]
+      },
+      "sheet-white": {
+        "role": "neutral",
+        "displayName": "Sheet White",
+        "canonical": "#ffffff",
+        "tonalRamp": ["#202323", "#3d4040", "#5d6161", "#7f8282", "#a2a5a5", "#c5c7c7", "#e6e7e7", "#ffffff"]
+      },
+      "sage-stone": {
+        "role": "neutral",
+        "displayName": "Sage Stone",
+        "canonical": "#e6ece9",
+        "tonalRamp": ["#182420", "#2f3e38", "#4a5c55", "#697c74", "#8a9d95", "#aebcb6", "#ced8d4", "#e6ece9"]
+      },
+      "sage-stone-hover": {
+        "role": "neutral",
+        "displayName": "Sage Stone Hover",
+        "canonical": "#dae3df",
+        "tonalRamp": ["#16211e", "#2b3a35", "#455650", "#63766f", "#84968f", "#a7b6b0", "#c6d1cc", "#dae3df"]
+      },
+      "hairline": {
+        "role": "neutral",
+        "displayName": "Hairline",
+        "canonical": "#ced8d4",
+        "tonalRamp": ["#17221e", "#2b3a35", "#44564f", "#60736b", "#7e918a", "#9fb0a9", "#b9c6c0", "#ced8d4"]
+      },
+      "border-strong": {
+        "role": "neutral",
+        "displayName": "Border Strong",
+        "canonical": "#8fa59e",
+        "tonalRamp": ["#14241f", "#273b35", "#3f5750", "#5a736b", "#768f87", "#8fa59e", "#bccbc6", "#e4ebe8"]
+      },
+      "ink": {
+        "role": "neutral",
+        "displayName": "Ink",
+        "canonical": "#132a2c",
+        "tonalRamp": ["#0a1819", "#132a2c", "#234043", "#385a5d", "#557679", "#7b989a", "#b0c3c4", "#e4ecec"]
+      },
+      "muted": {
+        "role": "neutral",
+        "displayName": "Muted",
+        "canonical": "#475f61",
+        "tonalRamp": ["#122122", "#223638", "#354b4d", "#475f61", "#657d7f", "#8b9fa1", "#b8c6c7", "#e6ecec"]
+      },
+      "shell-ink": {
+        "role": "neutral",
+        "displayName": "Shell Ink",
+        "canonical": "#f3f7f6",
+        "tonalRamp": ["#142523", "#2b3e3b", "#455a57", "#647a77", "#859b98", "#a9bdb9", "#d2dedb", "#f3f7f6"]
+      },
+      "shell-muted": {
+        "role": "neutral",
+        "displayName": "Shell Muted",
+        "canonical": "#bdd3d5",
+        "tonalRamp": ["#132628", "#253e41", "#3b595c", "#54767a", "#719599", "#93b4b7", "#bdd3d5", "#e6eff0"]
+      },
+      "forest-ok": {
+        "role": "semantic",
+        "displayName": "Forest OK",
+        "canonical": "#1f5e3d",
+        "tonalRamp": ["#0d2b1b", "#15442b", "#1f5e3d", "#2c7b52", "#479a6f", "#73ba94", "#a9d6bd", "#e6f2ec"]
+      },
+      "forest-ok-bg": {
+        "role": "semantic",
+        "displayName": "Forest OK Surface",
+        "canonical": "#e6f2ec",
+        "tonalRamp": ["#132d20", "#224633", "#346249", "#4f8166", "#74a188", "#9ec1ad", "#c5dcd0", "#e6f2ec"]
+      },
+      "forest-ok-border": {
+        "role": "semantic",
+        "displayName": "Forest OK Border",
+        "canonical": "#b6d8c5",
+        "tonalRamp": ["#163022", "#264936", "#39664d", "#548569", "#77a58a", "#99bfa9", "#b6d8c5", "#e6f2ec"]
+      },
+      "slate-info": {
+        "role": "semantic",
+        "displayName": "Slate Info",
+        "canonical": "#14556a",
+        "tonalRamp": ["#092833", "#0e3f4f", "#14556a", "#22728b", "#4091aa", "#6eb2c6", "#a4d1de", "#e5f0f4"]
+      },
+      "slate-info-bg": {
+        "role": "semantic",
+        "displayName": "Slate Info Surface",
+        "canonical": "#e5f0f4",
+        "tonalRamp": ["#112830", "#20404b", "#315b69", "#4c7988", "#7098a6", "#99bac5", "#c2d9e1", "#e5f0f4"]
+      },
+      "slate-info-border": {
+        "role": "semantic",
+        "displayName": "Slate Info Border",
+        "canonical": "#b4d4de",
+        "tonalRamp": ["#142c34", "#244550", "#37616f", "#527f8e", "#749fac", "#97bcc7", "#b4d4de", "#e5f0f4"]
+      },
+      "ochre-warn": {
+        "role": "semantic",
+        "displayName": "Ochre Warn",
+        "canonical": "#864f0e",
+        "tonalRamp": ["#2d1a04", "#4d2c07", "#6b3e0a", "#864f0e", "#a96e27", "#c79455", "#dfbf96", "#f8f0df"]
+      },
+      "ochre-warn-bg": {
+        "role": "semantic",
+        "displayName": "Ochre Warn Surface",
+        "canonical": "#f8f0df",
+        "tonalRamp": ["#2e2310", "#493a1f", "#685532", "#88734d", "#a99570", "#c8b798", "#e3d6be", "#f8f0df"]
+      },
+      "ochre-warn-border": {
+        "role": "semantic",
+        "displayName": "Ochre Warn Border",
+        "canonical": "#e2cba0",
+        "tonalRamp": ["#2e220d", "#4a3818", "#695127", "#886e3e", "#a88d5d", "#c6ad7e", "#e2cba0", "#f8f0df"]
+      },
+      "oxblood-danger": {
+        "role": "semantic",
+        "displayName": "Oxblood Danger",
+        "canonical": "#9f2f24",
+        "tonalRamp": ["#3a100c", "#5d1912", "#7d2219", "#9f2f24", "#be4b40", "#d4766c", "#e6aba4", "#fae9e7"]
+      },
+      "oxblood-deep": {
+        "role": "semantic",
+        "displayName": "Oxblood Deep",
+        "canonical": "#7d2219",
+        "tonalRamp": ["#2d0b08", "#4d140f", "#651b14", "#7d2219", "#a13d33", "#bf6960", "#dda19a", "#f8e6e4"]
+      },
+      "oxblood-bg": {
+        "role": "semantic",
+        "displayName": "Oxblood Surface",
+        "canonical": "#fae9e7",
+        "tonalRamp": ["#311714", "#4f2925", "#703e39", "#925a54", "#b37e78", "#cfa7a2", "#e7cbc7", "#fae9e7"]
+      },
+      "oxblood-border": {
+        "role": "semantic",
+        "displayName": "Oxblood Border",
+        "canonical": "#e5b6b0",
+        "tonalRamp": ["#331613", "#522723", "#733b36", "#965650", "#b67973", "#cf9993", "#e5b6b0", "#fae9e7"]
+      }
+    },
+    "typographyMeta": {
+      "display": { "displayName": "Display", "purpose": "Landing hero headline only." },
+      "headline": { "displayName": "Headline", "purpose": "Landing section headings and portal sign-in titles." },
+      "title": { "displayName": "Title", "purpose": "Primary portal workspace headings." },
+      "body": { "displayName": "Body", "purpose": "Lead copy, card summaries, advice, and diet notes." },
+      "label-mono": { "displayName": "Label Mono", "purpose": "Tokens, IDs, counts, times, distances, and currency." }
+    },
+    "shadows": [
+      {
+        "name": "interactive-hover",
+        "value": "0 1px 2px rgba(11, 42, 46, 0.05), 0 4px 12px rgba(11, 42, 46, 0.04)",
+        "purpose": "Subtle lift on interactive role portal card hover."
+      },
+      {
+        "name": "overlay",
+        "value": "0 6px 24px rgba(11, 42, 46, 0.09)",
+        "purpose": "Floating drawers, checkout modals, and privacy overlays."
+      }
+    ],
+    "motion": [
+      { "name": "ease-out-expo", "value": "cubic-bezier(0.19, 1, 0.22, 1)", "purpose": "Shared easing for hover, active, underline, and entrance transitions." },
+      { "name": "enter-duration", "value": "320ms", "purpose": "Single-shot hero entrance starting from opacity 0.92 and translateY(8px)." }
+    ],
+    "breakpoints": [
+      { "name": "mobile", "value": "390px" },
+      { "name": "sm", "value": "640px" },
+      { "name": "md", "value": "768px" },
+      { "name": "lg", "value": "1024px" }
+    ]
+  },
+  "components": [
+    {
+      "name": "Primary Button",
+      "kind": "button",
+      "refersTo": "button-primary",
+      "description": "Main verb-object action on light surfaces.",
+      "html": "<button class=\"ds-btn-primary\" type=\"button\">Open patient portal</button>",
+      "css": ".ds-btn-primary { display:inline-flex; align-items:center; justify-content:center; gap:8px; min-height:44px; padding:0 18px; border-radius:6px; border:1px solid var(--sc-accent,#0b4a52); background:var(--sc-accent,#0b4a52); color:#fff; font:600 14px/1.2 'Host Grotesk',system-ui,sans-serif; cursor:pointer; transition:background-color 160ms cubic-bezier(0.19,1,0.22,1),transform 140ms cubic-bezier(0.19,1,0.22,1); } .ds-btn-primary:hover { background:#083940; border-color:#083940; } .ds-btn-primary:focus-visible { outline:2px solid #0b4a52; outline-offset:2px; } .ds-btn-primary:active { transform:translateY(1px); } .ds-btn-primary:disabled { background:#d7e0dd; border-color:#c2ceca; color:#465a5c; cursor:not-allowed; }"
+    },
+    {
+      "name": "Secondary Button",
+      "kind": "button",
+      "refersTo": "button-secondary",
+      "description": "Alternative or utility action beside a primary button.",
+      "html": "<button class=\"ds-btn-secondary\" type=\"button\">Use GPS location</button>",
+      "css": ".ds-btn-secondary { display:inline-flex; align-items:center; justify-content:center; gap:8px; min-height:44px; padding:0 18px; border-radius:6px; border:1px solid #8fa59e; background:#fff; color:#132a2c; font:600 14px/1.2 'Host Grotesk',system-ui,sans-serif; cursor:pointer; transition:background-color 160ms cubic-bezier(0.19,1,0.22,1),border-color 160ms cubic-bezier(0.19,1,0.22,1); } .ds-btn-secondary:hover { background:#e6ece9; border-color:#0b4a52; } .ds-btn-secondary:focus-visible { outline:2px solid #0b4a52; outline-offset:2px; }"
+    },
+    {
+      "name": "Urgent / Danger Button",
+      "kind": "button",
+      "refersTo": "button-danger",
+      "description": "Emergency priority slot trigger or destructive action.",
+      "html": "<button class=\"ds-btn-danger\" type=\"button\">Book urgent slot</button>",
+      "css": ".ds-btn-danger { display:inline-flex; align-items:center; justify-content:center; gap:8px; min-height:44px; padding:0 18px; border-radius:6px; border:1px solid #e5b6b0; background:#fae9e7; color:#9f2f24; font:600 14px/1.2 'Host Grotesk',system-ui,sans-serif; cursor:pointer; transition:background-color 160ms cubic-bezier(0.19,1,0.22,1),border-color 160ms cubic-bezier(0.19,1,0.22,1); } .ds-btn-danger:hover { background:#f4d8d4; border-color:#9f2f24; } .ds-btn-danger:focus-visible { outline:2px solid #9f2f24; outline-offset:2px; }"
+    },
+    {
+      "name": "Input Field",
+      "kind": "input",
+      "refersTo": "input-field",
+      "description": "Standard 44px text, number, date, or select control.",
+      "html": "<input class=\"ds-input\" type=\"text\" placeholder=\"PAT-101 or email\" aria-label=\"Unique ID or email\" />",
+      "css": ".ds-input { width:100%; min-height:44px; padding:10px 12px; border-radius:6px; border:1px solid #8fa59e; background:#fff; color:#132a2c; font:400 14px/1.4 'Host Grotesk',system-ui,sans-serif; caret-color:#0b4a52; transition:border-color 140ms cubic-bezier(0.19,1,0.22,1),box-shadow 140ms cubic-bezier(0.19,1,0.22,1); } .ds-input::placeholder { color:#63797b; } .ds-input:focus { outline:none; border-color:#0b4a52; box-shadow:0 0 0 2px rgba(11,74,82,0.16); }"
+    },
+    {
+      "name": "Underline Navigation Tabs",
+      "kind": "nav",
+      "description": "Single-row horizontal section switcher used in Patient portal.",
+      "html": "<div class=\"ds-tabs\" role=\"tablist\"><button class=\"ds-tab\" role=\"tab\" aria-selected=\"true\">Doctors (46)</button><button class=\"ds-tab\" role=\"tab\" aria-selected=\"false\">Prescriptions (1)</button><button class=\"ds-tab\" role=\"tab\" aria-selected=\"false\">Pharmacy map</button></div>",
+      "css": ".ds-tabs { display:flex; flex-wrap:nowrap; overflow-x:auto; gap:4px; border-bottom:1px solid #ced8d4; font-family:'Host Grotesk',system-ui,sans-serif; } .ds-tab { flex-shrink:0; white-space:nowrap; min-height:44px; padding:0 16px; margin-bottom:-1px; border:0; border-bottom:2px solid transparent; background:transparent; color:#475f61; font-size:14px; font-weight:500; cursor:pointer; } .ds-tab:hover { color:#132a2c; background:rgba(11,74,82,0.04); } .ds-tab[aria-selected='true'] { color:#0b4a52; border-bottom-color:#0b4a52; font-weight:600; }"
+    },
+    {
+      "name": "Semantic Status Badges",
+      "kind": "chip",
+      "refersTo": "badge-ok",
+      "description": "Text-paired clinical, stock, and composition status labels.",
+      "html": "<div class=\"ds-badge-row\"><span class=\"ds-badge ds-badge-ok\">In stock</span><span class=\"ds-badge ds-badge-info\">Alt: Pacimol 650</span><span class=\"ds-badge ds-badge-warn\">Sandbox</span><span class=\"ds-badge ds-badge-danger\">Out of stock</span></div>",
+      "css": ".ds-badge-row { display:flex; flex-wrap:wrap; gap:8px; font-family:'Host Grotesk',system-ui,sans-serif; } .ds-badge { display:inline-flex; align-items:center; padding:2px 8px; border-radius:5px; font-size:12px; font-weight:600; line-height:1.4; white-space:nowrap; border:1px solid transparent; } .ds-badge-ok { background:#e6f2ec; color:#1f5e3d; border-color:#b6d8c5; } .ds-badge-info { background:#e5f0f4; color:#14556a; border-color:#b4d4de; } .ds-badge-warn { background:#f8f0df; color:#864f0e; border-color:#e2cba0; } .ds-badge-danger { background:#fae9e7; color:#9f2f24; border-color:#e5b6b0; }"
+    },
+    {
+      "name": "Live OPD Queue Board Plaque",
+      "kind": "custom",
+      "description": "Signature mineral-teal departure board displaying real-time doctor tokens, waits, and urgent slots.",
+      "html": "<section class=\"ds-board\"><div class=\"ds-board-head\"><span>Live OPD queue board</span><span class=\"ds-city-pill\">Bhubaneswar</span></div><div class=\"ds-board-row\"><div><div class=\"ds-doc\">Dr. Ananya Sharma</div><div class=\"ds-sub\">General Physician · Until 21:30</div></div><span class=\"ds-tok\">Ready</span><span class=\"ds-num\">0m</span><span class=\"ds-num\">20/20</span><span class=\"ds-num-urgent\">3/3</span></div></section>",
+      "css": ".ds-board { background:#0b4a52; color:#f3f7f6; border:1px solid #083940; border-radius:14px; overflow:hidden; font-family:'Host Grotesk',system-ui,sans-serif; } .ds-board-head { display:flex; justify-content:space-between; align-items:center; padding:14px 20px; border-bottom:1px solid rgba(243,247,246,0.16); font-size:14px; font-weight:600; } .ds-city-pill { background:#f3f7f6; color:#0b4a52; border-radius:5px; padding:4px 10px; font-size:12px; } .ds-board-row { display:grid; grid-template-columns:1fr auto auto auto auto; gap:14px; align-items:center; padding:14px 20px; font-size:13px; } .ds-doc { font-weight:600; } .ds-sub { font-size:12px; color:#bdd3d5; } .ds-tok { font-family:'JetBrains Mono',monospace; background:rgba(255,255,255,0.1); color:#bdd3d5; border-radius:4px; padding:2px 8px; font-size:12px; } .ds-num,.ds-num-urgent { font-family:'JetBrains Mono',monospace; font-variant-numeric:tabular-nums; } .ds-num-urgent { color:#f7c8c2; }"
+    }
+  ],
+  "narrative": {
+    "northStar": "Civic Hospital Wayfinding Plaque",
+    "overview": "SmartClinic India models its interface after calm, legible mineral-teal hospital signage and live OPD departure boards. Deep mineral teal anchors the sticky header, live departure plaques, doctor shift summaries, pharmacy store headers, and footer, while the working field rests on cool alabaster paper layered with sage-stone filter toolbars and crisp hairline-bordered white sheets.\n\nAcross the landing screen and all three operational portals (Patient, Doctor, and Pharmacy), clarity and scannability outweigh decorative flourish. Color carries meaning rather than ornament: violet, indigo, purple, gradient text, decorative icon circles, and thick one-sided card stripes are excluded in favor of flat tonal contrast, crisp hairlines, and text-paired semantic states.",
+    "keyCharacteristics": [
+      "Deep mineral-teal plaques (#0b4a52) paired with cool alabaster working fields (#f3f5f3) and sage-stone filter bars (#e6ece9).",
+      "Grotesk UI and display lettering (Host Grotesk) strictly separated from tabular monospace numerics (JetBrains Mono) for tokens, IDs, fees, prices, and wait timers.",
+      "Single-axis hairline structure (1px solid #ced8d4) instead of heavy drop shadows or colored accent bars.",
+      "Semantic states (emergency, hold, open/in stock, active/alternative) always combine hue with an explicit text label."
+    ],
+    "rules": [
+      {
+        "name": "The Text-Paired State Rule",
+        "body": "Never encode queue priority, stock availability, or clinical risk with color alone; every tinted badge, button, or map pin carries a concise text label (for example Open, In stock, Alt: Pacimol 650, Out of stock, or Best choice).",
+        "section": "colors"
+      },
+      {
+        "name": "The No-Violet Rule",
+        "body": "Indigo, violet, purple, and lavender hues are excluded across the shell, portals, maps, and charts so oxblood emergency states and mineral-teal navigation remain unambiguous.",
+        "section": "colors"
+      },
+      {
+        "name": "The Tabular Data Rule",
+        "body": "Restrict monospace strictly to codes, tokens, counts, currency, dates, and times—never as decorative eyebrow labels or body prose.",
+        "section": "typography"
+      },
+      {
+        "name": "The Flat Sheet Rule",
+        "body": "Keep resting cards, toolbars, and tables shadowless with crisp 1px borders; depth appears only on interaction or layered overlays.",
+        "section": "elevation"
+      }
+    ],
+    "dos": [
+      "Do pair every color-coded semantic status with plain text (such as In stock, Out of stock, Open, or Alt: Pantocid 40).",
+      "Do apply .sc-mono (tabular JetBrains Mono) to tokens, IDs, counts, times, distances, and rupee amounts formatted to two decimals (Rs. 142.56).",
+      "Do keep min-w-0 on CSS Grid children that contain horizontal-scroll tables or wide <select> elements so 390px viewports maintain 0px document overflow.",
+      "Do start hero entrance animations from a visible state (opacity: 0.92, translateY(8px)) and honor prefers-reduced-motion: reduce.",
+      "Do disclose Razorpay Test Sandbox mode, demo seed accounts, and temporary storage honestly in ochre (#864f0e) notice banners."
+    ],
+    "donts": [
+      "Don't introduce indigo, violet, purple, gradient text, giant gradient icon circles, or colored one-sided border-t-4 / border-l-4 stripes on cards.",
+      "Don't place floating eyebrow or kicker labels above headings; place sequential step numbers inline inside the heading (1. Pick your city or GPS).",
+      "Don't expose raw backend route paths (like /api/doctors) in patient-facing UI labels.",
+      "Don't use Unicode star/glyph characters as icons; use lucide-react or inline SVG paths with one consistent stroke weight.",
+      "Don't stack mobile .sc-tab-bar tabs vertically across full width; keep them on one horizontally scrollable row."
+    ]
+  }
+}

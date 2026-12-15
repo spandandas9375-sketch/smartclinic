@@ -1,4 +1,4 @@
-import { Globe2, LocateFixed } from "lucide-react";
+import { LocateFixed, MapPin } from "lucide-react";
 
 const QUICK_CITIES = [
   "All",
@@ -24,50 +24,48 @@ export default function CitySwitcherBar({
   onUseGps,
 }) {
   return (
-    <div className="space-y-3 rounded-2xl border border-slate-200 bg-white p-4 shadow-xs">
+    <section className="sc-inset space-y-3 p-4 sm:p-5" aria-label="City and GPS filter">
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <div className="flex items-center gap-2.5">
-          <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-blue-50 text-blue-600">
-            <Globe2 className="h-5 w-5" aria-hidden="true" />
-          </div>
+        <div className="flex items-center gap-3">
+          <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-[8px] border border-[var(--sc-border)] bg-[var(--sc-surface)] text-[var(--sc-accent)]">
+            <MapPin className="h-4 w-4" aria-hidden="true" />
+          </span>
           <div>
-            <div className="text-xs font-bold text-slate-900">
-              Your Current City in India:{" "}
-              <span className="text-blue-600">{selectedCity === "All" ? "All India" : selectedCity}</span>
+            <div className="text-[14px] font-semibold text-[var(--sc-ink)]">
+              Current city:{" "}
+              <span className="text-[var(--sc-accent)]">
+                {selectedCity === "All" ? "All India" : selectedCity}
+              </span>
             </div>
-            <div className="text-xs text-slate-500">
-              {gpsStatus || "Select any Indian city below (saved to your profile) to check doctors & pharmacies"}
+            <div className="text-[13px] text-[var(--sc-muted)]">
+              {gpsStatus || "Choose a city to filter doctors and nearby medical stores (saved to your profile)."}
             </div>
           </div>
         </div>
 
-        <div className="flex flex-wrap items-center gap-2">
+        <div className="flex w-full flex-col gap-2 sm:w-auto sm:flex-row sm:flex-nowrap sm:items-center">
           <select
             aria-label="Choose Indian city"
             value={selectedCity}
             onChange={(e) => onCityChange(e.target.value)}
-            className="rounded-xl border border-slate-200 bg-white px-3.5 py-2 text-xs font-semibold text-slate-800 outline-none focus:border-blue-500"
+            className="sc-input min-w-0 w-full !py-2 text-[13px] font-medium sm:w-[260px]"
           >
-            <option value="All">All India ({totalDoctorsIndia || fallbackDoctorCount} Doctors)</option>
+            <option value="All">All India ({totalDoctorsIndia || fallbackDoctorCount} doctors)</option>
             {cities.map((c) => (
               <option key={c.name} value={c.name}>
-                {c.name}, {c.state} ({c.doctor_count ?? 0} Dr • {c.store_count ?? 0} Stores)
+                {c.name}, {c.state} ({c.doctor_count ?? 0} Dr · {c.store_count ?? 0} stores)
               </option>
             ))}
           </select>
 
-          <button
-            type="button"
-            onClick={onUseGps}
-            className="inline-flex items-center gap-1.5 rounded-xl border border-blue-200 bg-blue-50 px-3 py-2 text-xs font-semibold text-blue-700 transition hover:bg-blue-100"
-          >
-            <LocateFixed className="h-3.5 w-3.5" aria-hidden="true" />
-            Use My Current GPS
+          <button type="button" onClick={onUseGps} className="sc-btn sc-btn-secondary w-full shrink-0 sm:w-auto">
+            <LocateFixed className="h-4 w-4" aria-hidden="true" />
+            Use GPS location
           </button>
         </div>
       </div>
 
-      <div className="flex flex-wrap items-center gap-1.5 border-t border-slate-100 pt-2.5">
+      <div className="flex flex-wrap items-center gap-1.5 border-t border-[var(--sc-border)] pt-3">
         {QUICK_CITIES.map((cityChip) => {
           const active = selectedCity === cityChip;
           return (
@@ -76,8 +74,10 @@ export default function CitySwitcherBar({
               type="button"
               aria-pressed={active}
               onClick={() => onCityChange(cityChip)}
-              className={`rounded-full px-3 py-1 text-xs font-semibold transition ${
-                active ? "bg-blue-600 text-white shadow-xs" : "bg-slate-100 text-slate-700 hover:bg-slate-200"
+              className={`min-h-[36px] rounded-[6px] border px-3 text-[13px] font-medium transition ${
+                active
+                  ? "border-[var(--sc-accent)] bg-[var(--sc-accent)] text-white"
+                  : "border-[var(--sc-border)] bg-[var(--sc-surface)] text-[var(--sc-ink)] hover:border-[var(--sc-border-strong)]"
               }`}
             >
               {cityChip === "All" ? "All India" : cityChip}
@@ -85,6 +85,6 @@ export default function CitySwitcherBar({
           );
         })}
       </div>
-    </div>
+    </section>
   );
 }
